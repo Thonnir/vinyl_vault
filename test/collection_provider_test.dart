@@ -75,4 +75,22 @@ void main() {
       expect((await openCollection()).owned, hasLength(2));
     },
   );
+
+  test('quick personal edits keep all changes after reopening', () async {
+    await collection.add(album, AlbumStatus.owned);
+    await Future.wait([
+      collection.toggleFavourite(album.id),
+      collection.setRating(album.id, 4),
+      collection.setNotes(album.id, 'Prvé vydanie'),
+    ]);
+    final restored = await openCollection();
+    expect(restored.favourites.single.rating, 4);
+    expect(restored.owned.single.notes, 'Prvé vydanie');
+    await restored.setRating(album.id, null);
+    await restored.toggleFavourite(album.id);
+    final edited = (await openCollection()).owned.single;
+    expect(edited.rating, isNull);
+    expect(edited.isFavourite, isFalse);
+    expect(edited.notes, 'Prvé vydanie');
+  });
 }

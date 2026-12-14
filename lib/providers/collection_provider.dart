@@ -70,6 +70,21 @@ class CollectionProvider extends ChangeNotifier {
     return _save(changed);
   }
 
+  //read the current album after earlier saves finish
+  Future<void> _edit(String id, Album Function(Album) change) => _queue(() {
+    final album = _albums.firstWhere((a) => a.id == id);
+    return _update(change(album));
+  });
+
+  Future<void> toggleFavourite(String id) =>
+      _edit(id, (a) => a.copyWith(isFavourite: !a.isFavourite));
+
+  Future<void> setRating(String id, int? rating) =>
+      _edit(id, (a) => a.copyWith(rating: rating, clearRating: rating == null));
+
+  Future<void> setNotes(String id, String notes) =>
+      _edit(id, (a) => a.copyWith(notes: notes));
+
   Future<void> moveToCollection(String id) => _queue(() {
     final album = wanted.firstWhere((a) => a.id == id);
     return _update(

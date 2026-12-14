@@ -91,4 +91,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Vinyl Vault'), findsOneWidget);
   });
+
+  testWidgets(
+    'rate an album, clear the stars and see the favourite on the grid',
+    (tester) async {
+      await openApp(
+        tester,
+        Album(id: '2', title: 'Sun', artist: 'Trio', status: AlbumStatus.owned),
+      );
+      await tester.tap(find.text('Sun'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Pridať medzi obľúbené'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byTooltip('4 z 5'));
+      await tester.tap(find.byTooltip('4 z 5'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.star), findsNWidgets(4));
+      await tester.tap(find.byTooltip('Zrušiť hodnotenie'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.star), findsNothing);
+      await tester.tap(find.byTooltip('Späť'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.favorite), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
+    },
+  );
 }

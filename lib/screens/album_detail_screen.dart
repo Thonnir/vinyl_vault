@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/album.dart';
 import '../providers/collection_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/album_artwork.dart';
+import '../widgets/notes_dialog.dart';
+import '../widgets/rating_stars.dart';
 import '../widgets/track_list.dart';
 
 class AlbumDetailScreen extends StatelessWidget {
@@ -11,10 +14,22 @@ class AlbumDetailScreen extends StatelessWidget {
 
   const AlbumDetailScreen({super.key, required this.albumId});
 
+  Future<void> save(BuildContext context, Future<void> change) async {
+    try {
+      await change;
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Zmenu sa nepodarilo uložiť.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     //read the latest saved album when the collection changes
-    final album = context.watch<CollectionProvider>().findById(albumId);
+    final collection = context.watch<CollectionProvider>();
+    final album = collection.findById(albumId);
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
@@ -25,10 +40,16 @@ class AlbumDetailScreen extends StatelessWidget {
         ),
         title: const Text('Detail albumu'),
         actions: [
-          if (album?.isFavourite == true)
-            const Padding(
-              padding: EdgeInsets.only(right: 16),
-              child: Icon(Icons.favorite, semanticLabel: 'Obľúbené'),
+          if (album != null && album.status == AlbumStatus.owned)
+            IconButton(
+              tooltip: album.isFavourite
+                  ? 'Odobrať z obľúbených'
+                  : 'Pridať medzi obľúbené',
+              icon: Icon(
+                album.isFavourite ? Icons.favorite : Icons.favorite_border,
+              ),
+              onPressed: () =>
+                  save(context, collection.toggleFavourite(albumId)),
             ),
         ],
       ),
@@ -75,19 +96,37 @@ class AlbumDetailScreen extends StatelessWidget {
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
-                        if (album.rating != null)
-                          Text(
-                            '★' * album.rating!,
-                            style: TextStyle(
-                              color: theme.colorScheme.primary,
-                              fontSize: 24,
+                        if (album.status == AlbumStatus.owned)
+                          RatingStars(
+                            rating: album.rating,
+                            onChanged: (value) => save(
+                              context,
+                              collection.setRating(albumId, value),
                             ),
                           ),
-                        if (album.notes.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 16),
-                            child: Text(album.notes),
+                        const SizedBox(height: 8),
+                        ListTile(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
+                          tileColor: theme.colorScheme.surface,
+                          title: const Text('Poznámky'),
+                          subtitle: album.notes.isEmpty
+                              ? null
+                              : Text(album.notes),
+                          trailing: Icon(
+                            Icons.edit_outlined,
+                            color: theme.colorScheme.primary,
+                          ),
+                          onTap: () => showDialog<void>(
+                            context: context,
+                            builder: (_) => NotesDialog(
+                              notes: album.notes,
+                              onSave: (value) =>
+                                  collection.setNotes(albumId, value),
+                            ),
+                          ),
+                        ),
                         const SizedBox(height: 28),
                         Align(
                           alignment: Alignment.centerLeft,
