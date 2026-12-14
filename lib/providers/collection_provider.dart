@@ -22,6 +22,8 @@ class CollectionProvider extends ChangeNotifier {
     }
   }
 
+  Album? findById(String id) => _albums.where((a) => a.id == id).firstOrNull;
+
   List<Album> get owned =>
       List.unmodifiable(_albums.where((a) => a.status == AlbumStatus.owned));
 
@@ -50,7 +52,7 @@ class CollectionProvider extends ChangeNotifier {
 
   Future<bool> add(Album album, AlbumStatus status) => _queue(() async {
     //multiple physical copies could get separate ids later
-    if (_albums.any((a) => a.id == album.id)) return false;
+    if (findById(album.id) != null) return false;
     final entry = album.copyWith(status: status, dateAdded: DateTime.now());
     await _save([..._albums, entry]);
     return true;

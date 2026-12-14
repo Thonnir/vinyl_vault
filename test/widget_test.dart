@@ -37,6 +37,14 @@ void main() {
     await tester.pumpWidget(VinylVaultApp(prefs: prefs));
     expect(find.byType(AlbumCard), findsNWidgets(6));
     expect(find.text('7'), findsOneWidget);
+    final demo = storage.load()!;
+    expect(demo.every((a) => a.tracks.isNotEmpty), isTrue);
+    final moon = demo.firstWhere((a) => a.id == 'demo-moon');
+    expect(moon.tracks.first.side, 'A');
+    await storage.save([moon.copyWith(tracks: [], notes: 'Keep me')]);
+    await tester.runAsync(storage.seedDemo);
+    expect(storage.load()!.single.notes, 'Keep me');
+    expect(storage.load()!.single.tracks, isNotEmpty);
     await storage.save([]);
     await tester.runAsync(storage.seedDemo);
     expect(storage.load(), isEmpty);

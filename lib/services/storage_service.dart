@@ -12,13 +12,34 @@ class StorageService {
   StorageService(this.prefs);
 
   Future<void> seedDemo() async {
-    //only add the demo on a fresh install
-    if (prefs.containsKey(_key)) return;
+    List<Album>? saved;
+    try {
+      saved = load();
+    } catch (_) {
+      //let the collection screen report unreadable data
+      return;
+    }
+    bool missingTracks(Album a) => a.id.startsWith('demo-') && a.tracks.isEmpty;
+    if (saved != null && !saved.any(missingTracks)) return;
     final data = await rootBundle.loadString(
       'assets/data/demo_collection.json',
     );
-    final now = DateTime.now();
-    await save(_decode(data).map((a) => a.copyWith(dateAdded: now)).toList());
+    final demo = _decode(data);
+    if (saved == null) {
+      final now = DateTime.now();
+      await save(demo.map((a) => a.copyWith(dateAdded: now)).toList());
+      return;
+    }
+
+    //fill in missing tracks without bringing back deleted demo albums
+    final tracks = {for (final album in demo) album.id: album.tracks};
+    await save([
+      for (final album in saved)
+        if (missingTracks(album))
+          album.copyWith(tracks: tracks[album.id])
+        else
+          album,
+    ]);
   }
 
   List<Album>? load() {

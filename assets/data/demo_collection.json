@@ -1,8 +1,387 @@
 [
-  {"id":"demo-ram","artist":"Daft Punk","title":"Random Access Memories","releaseYear":2013,"vinylCount":2,"status":"owned"},
-  {"id":"demo-communique","artist":"Dire Straits","title":"Communiqué","releaseYear":1979,"vinylCount":1,"status":"owned","isFavourite":true},
-  {"id":"demo-love","artist":"Dire Straits","title":"Love Over Gold","releaseYear":1982,"vinylCount":1,"status":"owned"},
-  {"id":"demo-brothers","artist":"Dire Straits","title":"Brothers in Arms","releaseYear":1985,"vinylCount":1,"status":"owned"},
-  {"id":"demo-rumours","artist":"Fleetwood Mac","title":"Rumours","releaseYear":1977,"vinylCount":1,"status":"owned"},
-  {"id":"demo-moon","artist":"Pink Floyd","title":"The Dark Side of the Moon","releaseYear":1973,"vinylCount":1,"status":"owned","isFavourite":true}
+  {
+    "id": "demo-ram",
+    "artist": "Daft Punk",
+    "title": "Random Access Memories",
+    "releaseYear": 2013,
+    "vinylCount": 2,
+    "status": "owned",
+    "tracks": [
+      {
+        "title": "Give Life Back to Music",
+        "position": "A1",
+        "discNumber": 1,
+        "durationMs": 275000
+      },
+      {
+        "title": "The Game of Love",
+        "position": "A2",
+        "discNumber": 1,
+        "durationMs": 322000
+      },
+      {
+        "title": "Giorgio by Moroder",
+        "position": "A3",
+        "discNumber": 1,
+        "durationMs": 544000
+      },
+      {
+        "title": "Within",
+        "position": "B1",
+        "discNumber": 1,
+        "durationMs": 228000
+      },
+      {
+        "title": "Instant Crush",
+        "position": "B2",
+        "discNumber": 1,
+        "durationMs": 337000
+      },
+      {
+        "title": "Lose Yourself to Dance",
+        "position": "B3",
+        "discNumber": 1,
+        "durationMs": 353000
+      },
+      {
+        "title": "Touch",
+        "position": "C1",
+        "discNumber": 2,
+        "durationMs": 498000
+      },
+      {
+        "title": "Get Lucky",
+        "position": "C2",
+        "discNumber": 2,
+        "durationMs": 369000
+      },
+      {
+        "title": "Beyond",
+        "position": "C3",
+        "discNumber": 2,
+        "durationMs": 290000
+      },
+      {
+        "title": "Motherboard",
+        "position": "D1",
+        "discNumber": 2,
+        "durationMs": 341000
+      },
+      {
+        "title": "Fragments of Time",
+        "position": "D2",
+        "discNumber": 2,
+        "durationMs": 279000
+      },
+      {
+        "title": "Doin’ It Right",
+        "position": "D3",
+        "discNumber": 2,
+        "durationMs": 251000
+      },
+      {
+        "title": "Contact",
+        "position": "D4",
+        "discNumber": 2,
+        "durationMs": 383000
+      }
+    ]
+  },
+  {
+    "id": "demo-communique",
+    "artist": "Dire Straits",
+    "title": "Communiqué",
+    "releaseYear": 1979,
+    "vinylCount": 1,
+    "status": "owned",
+    "isFavourite": true,
+    "tracks": [
+      {
+        "title": "Once Upon a Time in the West",
+        "position": "A1",
+        "discNumber": 1
+      },
+      {
+        "title": "News",
+        "position": "A2",
+        "discNumber": 1
+      },
+      {
+        "title": "Where Do You Think You’re Going?",
+        "position": "A3",
+        "discNumber": 1
+      },
+      {
+        "title": "Communiqué",
+        "position": "A4",
+        "discNumber": 1
+      },
+      {
+        "title": "Lady Writer",
+        "position": "B1",
+        "discNumber": 1
+      },
+      {
+        "title": "Angel of Mercy",
+        "position": "B2",
+        "discNumber": 1
+      },
+      {
+        "title": "Portobello Belle",
+        "position": "B3",
+        "discNumber": 1
+      },
+      {
+        "title": "Single-Handed Sailor",
+        "position": "B4",
+        "discNumber": 1
+      },
+      {
+        "title": "Follow Me Home",
+        "position": "B5",
+        "discNumber": 1
+      }
+    ]
+  },
+  {
+    "id": "demo-love",
+    "artist": "Dire Straits",
+    "title": "Love Over Gold",
+    "releaseYear": 1982,
+    "vinylCount": 1,
+    "status": "owned",
+    "tracks": [
+      {
+        "title": "Telegraph Road",
+        "position": "A1",
+        "discNumber": 1,
+        "durationMs": 860000
+      },
+      {
+        "title": "Private Investigations",
+        "position": "A2",
+        "discNumber": 1,
+        "durationMs": 420000
+      },
+      {
+        "title": "Industrial Disease",
+        "position": "B1",
+        "discNumber": 1,
+        "durationMs": 350000
+      },
+      {
+        "title": "Love Over Gold",
+        "position": "B2",
+        "discNumber": 1,
+        "durationMs": 375000
+      },
+      {
+        "title": "It Never Rains",
+        "position": "B3",
+        "discNumber": 1,
+        "durationMs": 475000
+      }
+    ]
+  },
+  {
+    "id": "demo-brothers",
+    "artist": "Dire Straits",
+    "title": "Brothers in Arms",
+    "releaseYear": 1985,
+    "vinylCount": 1,
+    "status": "owned",
+    "tracks": [
+      {
+        "title": "So Far Away",
+        "position": "A1",
+        "discNumber": 1,
+        "durationMs": 239000
+      },
+      {
+        "title": "Money for Nothing",
+        "position": "A2",
+        "discNumber": 1,
+        "durationMs": 424000
+      },
+      {
+        "title": "Walk of Life",
+        "position": "A3",
+        "discNumber": 1,
+        "durationMs": 247000
+      },
+      {
+        "title": "Your Latest Trick",
+        "position": "A4",
+        "discNumber": 1,
+        "durationMs": 286000
+      },
+      {
+        "title": "Why Worry",
+        "position": "A5",
+        "discNumber": 1,
+        "durationMs": 322000
+      },
+      {
+        "title": "Ride Across the River",
+        "position": "B1",
+        "discNumber": 1,
+        "durationMs": 417000
+      },
+      {
+        "title": "The Man’s Too Strong",
+        "position": "B2",
+        "discNumber": 1,
+        "durationMs": 276000
+      },
+      {
+        "title": "One World",
+        "position": "B3",
+        "discNumber": 1,
+        "durationMs": 216000
+      },
+      {
+        "title": "Brothers in Arms",
+        "position": "B4",
+        "discNumber": 1,
+        "durationMs": 416000
+      }
+    ]
+  },
+  {
+    "id": "demo-rumours",
+    "artist": "Fleetwood Mac",
+    "title": "Rumours",
+    "releaseYear": 1977,
+    "vinylCount": 1,
+    "status": "owned",
+    "tracks": [
+      {
+        "title": "Second Hand News",
+        "position": "A1",
+        "discNumber": 1,
+        "durationMs": 173666
+      },
+      {
+        "title": "Dreams",
+        "position": "A2",
+        "discNumber": 1,
+        "durationMs": 257533
+      },
+      {
+        "title": "Never Going Back Again",
+        "position": "A3",
+        "discNumber": 1,
+        "durationMs": 135133
+      },
+      {
+        "title": "Don’t Stop",
+        "position": "A4",
+        "discNumber": 1,
+        "durationMs": 193973
+      },
+      {
+        "title": "Go Your Own Way",
+        "position": "A5",
+        "discNumber": 1,
+        "durationMs": 220226
+      },
+      {
+        "title": "Songbird",
+        "position": "A6",
+        "discNumber": 1,
+        "durationMs": 203200
+      },
+      {
+        "title": "The Chain",
+        "position": "B1",
+        "discNumber": 1,
+        "durationMs": 271000
+      },
+      {
+        "title": "You Make Loving Fun",
+        "position": "B2",
+        "discNumber": 1,
+        "durationMs": 213106
+      },
+      {
+        "title": "I Don’t Want to Know",
+        "position": "B3",
+        "discNumber": 1,
+        "durationMs": 195493
+      },
+      {
+        "title": "Oh Daddy",
+        "position": "B4",
+        "discNumber": 1,
+        "durationMs": 237506
+      },
+      {
+        "title": "Gold Dust Woman",
+        "position": "B5",
+        "discNumber": 1,
+        "durationMs": 302400
+      }
+    ]
+  },
+  {
+    "id": "demo-moon",
+    "artist": "Pink Floyd",
+    "title": "The Dark Side of the Moon",
+    "releaseYear": 1973,
+    "vinylCount": 1,
+    "status": "owned",
+    "isFavourite": true,
+    "tracks": [
+      {
+        "title": "Speak to Me",
+        "position": "A1a",
+        "discNumber": 1
+      },
+      {
+        "title": "Breathe (In the Air)",
+        "position": "A1b",
+        "discNumber": 1
+      },
+      {
+        "title": "On the Run",
+        "position": "A2",
+        "discNumber": 1
+      },
+      {
+        "title": "Time",
+        "position": "A3",
+        "discNumber": 1
+      },
+      {
+        "title": "The Great Gig in the Sky",
+        "position": "A4",
+        "discNumber": 1
+      },
+      {
+        "title": "Money",
+        "position": "B1",
+        "discNumber": 1
+      },
+      {
+        "title": "Us and Them",
+        "position": "B2",
+        "discNumber": 1
+      },
+      {
+        "title": "Any Colour You Like",
+        "position": "B3",
+        "discNumber": 1
+      },
+      {
+        "title": "Brain Damage",
+        "position": "B4",
+        "discNumber": 1
+      },
+      {
+        "title": "Eclipse",
+        "position": "B5",
+        "discNumber": 1
+      }
+    ]
+  }
 ]

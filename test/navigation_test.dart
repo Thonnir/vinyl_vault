@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vinyl_vault/main.dart';
+import 'package:vinyl_vault/models/album.dart';
+import 'package:vinyl_vault/models/track.dart';
+import 'package:vinyl_vault/services/storage_service.dart';
+import 'package:vinyl_vault/widgets/album_card.dart';
+
+void main() {
+  Future<void> openApp(WidgetTester tester, Album album) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await StorageService(prefs).save([
+      Album(
+        id: 'other',
+        title: 'Moon',
+        artist: 'Band',
+        status: AlbumStatus.owned,
+      ),
+      album,
+    ]);
+    await tester.pumpWidget(VinylVaultApp(prefs: prefs));
+  }
+
+  testWidgets('open a filtered album and return to the same results', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      Album(
+        id: '2',
+        title: 'Sun',
+        artist: 'Trio',
+        status: AlbumStatus.owned,
+        releaseYear: 1985,
+        vinylCount: 2,
+        genre: 'Jazz',
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'sun');
+    await tester.pump();
+    await tester.tap(find.byType(AlbumCard));
+    await tester.pumpAndSettle();
+    expect(find.text('Detail albumu'), findsOneWidget);
+    expect(find.text('Sun'), findsOneWidget);
+    expect(find.text('Trio · 1985 · 2 LP'), findsOneWidget);
+    expect(find.text('Jazz'), findsOneWidget);
+    await tester.tap(find.byTooltip('Späť'));
+    await tester.pumpAndSettle();
+    expect(find.text('sun'), findsOneWidget);
+    expect(find.byType(AlbumCard), findsOneWidget);
+  });
+
+  testWidgets('a six record box opens the last side on a narrow phone', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await openApp(
+      tester,
+      Album(
+        id: 'box',
+        title: 'Box set',
+        artist: 'Orchestra',
+        vinylCount: 6,
+        status: AlbumStatus.owned,
+        tracks: [
+          for (var i = 0; i < 12; i++)
+            Track(
+              title: 'Piece ${i + 1}',
+              discNumber: i ~/ 2 + 1,
+              position: '${"ABCDEFGHIJKL"[i]}1',
+              durationMs: 182000,
+            ),
+        ],
+      ),
+    );
+    await tester.tap(find.text('Box set'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('LP 6'));
+    await tester.tap(find.text('LP 6'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Strana L'));
+    await tester.tap(find.text('Strana L'));
+    await tester.pumpAndSettle();
+    expect(find.text('Piece 12'), findsOneWidget);
+    expect(find.text('Piece 11'), findsNothing);
+    expect(find.text('3:02'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Vinyl Vault'), findsOneWidget);
+  });
+}

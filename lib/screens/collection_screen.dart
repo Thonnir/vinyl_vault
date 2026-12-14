@@ -8,6 +8,8 @@ import '../theme/app_theme.dart';
 import '../widgets/album_card.dart';
 import '../widgets/collection_stats.dart';
 
+import 'album_detail_screen.dart';
+
 class CollectionScreen extends StatefulWidget {
   const CollectionScreen({super.key});
 
@@ -88,7 +90,19 @@ class _CollectionScreenState extends State<CollectionScreen> {
                         for (final album in visible)
                           SizedBox(
                             width: width,
-                            child: AlbumCard(album: album),
+                            child: AlbumCard(
+                              album: album,
+                              onTap: () {
+                                FocusScope.of(context).unfocus();
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        AlbumDetailScreen(albumId: album.id),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
                       ],
                     );

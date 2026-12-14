@@ -14,7 +14,8 @@ class Track {
 
   String? get side {
     //plain track numbers don't tell us where the record flips
-    final match = RegExp(r'^([a-zA-Z])\d*$').firstMatch(position?.trim() ?? '');
+    final match = RegExp(r'^([a-zA-Z])(?:\d+[a-zA-Z]?)?$')
+        .firstMatch(position?.trim() ?? '');
     return match?.group(1)?.toUpperCase();
   }
 

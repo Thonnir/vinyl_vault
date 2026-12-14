@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../providers/collection_provider.dart';
+import '../theme/app_theme.dart';
+import '../widgets/album_artwork.dart';
+import '../widgets/track_list.dart';
+
+class AlbumDetailScreen extends StatelessWidget {
+  final String albumId;
+
+  const AlbumDetailScreen({super.key, required this.albumId});
+
+  @override
+  Widget build(BuildContext context) {
+    //read the latest saved album when the collection changes
+    final album = context.watch<CollectionProvider>().findById(albumId);
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Späť',
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text('Detail albumu'),
+        actions: [
+          if (album?.isFavourite == true)
+            const Padding(
+              padding: EdgeInsets.only(right: 16),
+              child: Icon(Icons.favorite, semanticLabel: 'Obľúbené'),
+            ),
+        ],
+      ),
+      body: SafeArea(
+        child: album == null
+            ? const Center(child: Text('Album sa nenašiel.'))
+            : SingleChildScrollView(
+                padding: pagePadding,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 620),
+                    child: Column(
+                      children: [
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 300),
+                          child: Hero(
+                            tag: album.id,
+                            child: AlbumArtwork(title: album.title),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          album.title,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          [
+                            album.artist,
+                            if (album.releaseYear != null) album.releaseYear,
+                            if (album.vinylCount != null)
+                              '${album.vinylCount} LP',
+                          ].join(' · '),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        if (album.genre != null)
+                          Text(
+                            album.genre!,
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        if (album.rating != null)
+                          Text(
+                            '★' * album.rating!,
+                            style: TextStyle(
+                              color: theme.colorScheme.primary,
+                              fontSize: 24,
+                            ),
+                          ),
+                        if (album.notes.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 16),
+                            child: Text(album.notes),
+                          ),
+                        const SizedBox(height: 28),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'Skladby',
+                            style: theme.textTheme.titleLarge,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TrackList(tracks: album.tracks),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+}
