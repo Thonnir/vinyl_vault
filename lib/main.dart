@@ -11,6 +11,7 @@ import 'theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  await StorageService(prefs).seedDemo();
   runApp(VinylVaultApp(prefs: prefs));
 }
 

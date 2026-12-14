@@ -1,0 +1,8 @@
+[
+  {"id":"demo-ram","artist":"Daft Punk","title":"Random Access Memories","releaseYear":2013,"vinylCount":2,"status":"owned"},
+  {"id":"demo-communique","artist":"Dire Straits","title":"Communiqué","releaseYear":1979,"vinylCount":1,"status":"owned","isFavourite":true},
+  {"id":"demo-love","artist":"Dire Straits","title":"Love Over Gold","releaseYear":1982,"vinylCount":1,"status":"owned"},
+  {"id":"demo-brothers","artist":"Dire Straits","title":"Brothers in Arms","releaseYear":1985,"vinylCount":1,"status":"owned"},
+  {"id":"demo-rumours","artist":"Fleetwood Mac","title":"Rumours","releaseYear":1977,"vinylCount":1,"status":"owned"},
+  {"id":"demo-moon","artist":"Pink Floyd","title":"The Dark Side of the Moon","releaseYear":1973,"vinylCount":1,"status":"owned","isFavourite":true}
+]
