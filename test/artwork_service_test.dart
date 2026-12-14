@@ -1,0 +1,87 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vinyl_vault/models/album.dart';
+import 'package:vinyl_vault/providers/collection_provider.dart';
+import 'package:vinyl_vault/services/storage_service.dart';
+import 'package:vinyl_vault/services/artwork_service.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const url = 'https://coverartarchive.org/release/test/front-500';
+  final png = base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+  );
+  late Directory folder;
+
+  setUp(() async {
+    folder = await Directory.systemTemp.createTemp('vault_test');
+  });
+
+  tearDown(() => folder.delete(recursive: true));
+
+  test('a fresh service can open saved artwork offline', () async {
+    var requests = 0;
+    final client = MockClient((request) async {
+      requests++;
+      return http.Response.bytes(png, 200);
+    });
+    final first = ArtworkService(folder, client);
+    final file = await first.load(url);
+    expect(await file!.readAsBytes(), png);
+    final reopened = ArtworkService(folder, client);
+    expect(await (await reopened.load(url))!.readAsBytes(), png);
+    expect(requests, 1);
+  });
+
+  test('failed and invalid downloads can be retried and damaged files are repaired', () async {
+    var attempts = 0;
+    final service = ArtworkService(
+      folder,
+      MockClient((_) async {
+        attempts++;
+        if (attempts == 1) throw http.ClientException('Offline');
+        if (attempts == 2) return http.Response('Error page', 200);
+        return http.Response.bytes(png, 200);
+      }),
+    );
+    expect(await service.load(url), isNull);
+    expect(await service.load(url), isNull);
+    final file = await service.load(url);
+    await file!.writeAsString('damaged');
+    expect(await (await service.load(url))!.readAsBytes(), png);
+    expect(attempts, 4);
+  });
+
+  test('saved albums get covers on startup and only the last removal deletes a shared file', () async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = StorageService(await SharedPreferences.getInstance());
+    final owned = Album(
+      id: '1',
+      title: 'Moon',
+      artist: 'Band',
+      artworkUrl: url,
+      status: AlbumStatus.owned,
+    );
+    await storage.save([owned]);
+    final service = ArtworkService(
+      folder,
+      MockClient((_) async => http.Response.bytes(png, 200)),
+    );
+    final collection = CollectionProvider(storage, artwork: service);
+    final file = await collection.coverFor(url);
+    expect(await file!.exists(), isTrue);
+    final other = Album(id: '2', title: 'Sun', artist: 'Band', artworkUrl: url);
+    await collection.add(other, AlbumStatus.wanted);
+    await collection.remove('1');
+    expect(await file.exists(), isTrue);
+    await collection.remove('2');
+    expect(await file.exists(), isFalse);
+    await collection.add(other, AlbumStatus.owned);
+    expect(await (await collection.coverFor(url))!.exists(), isTrue);
+  });
+}

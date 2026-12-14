@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/album.dart';
+import '../services/artwork_service.dart';
 import '../services/storage_service.dart';
 
 class CollectionProvider extends ChangeNotifier {
@@ -12,13 +15,28 @@ class CollectionProvider extends ChangeNotifier {
   bool _loadFailed = false;
   bool get loadFailed => _loadFailed;
 
-  CollectionProvider(this._storage) {
+  final ArtworkService? artwork;
+  final _covers = <String, Future<File?>>{};
+
+  Future<File?>? coverFor(String url) => _covers[url];
+
+  CollectionProvider(this._storage, {this.artwork}) {
     try {
       final saved = _storage.load();
       _firstLaunch = saved == null;
       _albums = saved ?? [];
+      _loadCovers();
     } catch (error) {
       _loadFailed = true;
+    }
+  }
+
+  void _loadCovers() {
+    final service = artwork;
+    if (service == null) return;
+    for (final album in _albums) {
+      final url = album.artworkUrl;
+      if (url != null) _covers.putIfAbsent(url, () => service.load(url));
     }
   }
 
@@ -47,7 +65,16 @@ class CollectionProvider extends ChangeNotifier {
     await _storage.save(albums);
     _albums = albums;
     _firstLaunch = false;
+    _loadCovers();
     notifyListeners();
+
+    //two editions can use the same cover
+    final used = _albums.map((album) => album.artworkUrl).toSet();
+    for (final url in _covers.keys.toList()) {
+      if (used.contains(url)) continue;
+      final file = await _covers.remove(url);
+      if (file != null) await artwork!.remove(url);
+    }
   }
 
   Future<bool> add(Album album, AlbumStatus status) => _queue(() async {

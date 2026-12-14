@@ -1,4 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+
+import 'package:provider/provider.dart';
+
+import '../providers/collection_provider.dart';
 
 class AlbumArtwork extends StatelessWidget {
   final String title;
@@ -17,12 +23,26 @@ class AlbumArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (url == null) return placeholder();
+    final local = context.read<CollectionProvider>().coverFor(url!);
+    if (local == null) return cover(NetworkImage(url!));
+
+    return FutureBuilder<File?>(
+      future: local,
+      builder: (context, snapshot) {
+        final file = snapshot.data;
+        if (file == null) return placeholder();
+        return cover(FileImage(file));
+      },
+    );
+  }
+
+  Widget cover(ImageProvider image) {
     return AspectRatio(
       aspectRatio: 1,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(10),
-        child: Image.network(
-          url!,
+        child: Image(
+          image: image,
           fit: BoxFit.cover,
           frameBuilder: (_, child, frame, _) =>
               frame == null ? placeholder() : child,
