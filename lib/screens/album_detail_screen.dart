@@ -12,7 +12,8 @@ import '../widgets/track_list.dart';
 class AlbumDetailScreen extends StatelessWidget {
   final String albumId;
 
-  const AlbumDetailScreen({super.key, required this.albumId});
+  final Album? preview;
+  const AlbumDetailScreen({super.key, required this.albumId, this.preview});
 
   Future<void> save(BuildContext context, Future<void> change) async {
     try {
@@ -29,7 +30,7 @@ class AlbumDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     //read the latest saved album when the collection changes
     final collection = context.watch<CollectionProvider>();
-    final album = collection.findById(albumId);
+    final album = collection.findById(albumId) ?? preview;
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
@@ -67,7 +68,10 @@ class AlbumDetailScreen extends StatelessWidget {
                           constraints: const BoxConstraints(maxWidth: 300),
                           child: Hero(
                             tag: album.id,
-                            child: AlbumArtwork(title: album.title),
+                            child: AlbumArtwork(
+                              title: album.title,
+                              url: album.artworkUrl,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 20),
@@ -105,28 +109,38 @@ class AlbumDetailScreen extends StatelessWidget {
                             ),
                           ),
                         const SizedBox(height: 8),
-                        ListTile(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          tileColor: theme.colorScheme.surface,
-                          title: const Text('Poznámky'),
-                          subtitle: album.notes.isEmpty
-                              ? null
-                              : Text(album.notes),
-                          trailing: Icon(
-                            Icons.edit_outlined,
-                            color: theme.colorScheme.primary,
-                          ),
-                          onTap: () => showDialog<void>(
-                            context: context,
-                            builder: (_) => NotesDialog(
-                              notes: album.notes,
-                              onSave: (value) =>
-                                  collection.setNotes(albumId, value),
+                        if (album.status == null)
+                          FilledButton.icon(
+                            icon: const Icon(Icons.add),
+                            label: const Text('Pridať do zbierky'),
+                            onPressed: () => save(
+                              context,
+                              collection.add(album, AlbumStatus.owned),
+                            ),
+                          )
+                        else
+                          ListTile(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            tileColor: theme.colorScheme.surface,
+                            title: const Text('Poznámky'),
+                            subtitle: album.notes.isEmpty
+                                ? null
+                                : Text(album.notes),
+                            trailing: Icon(
+                              Icons.edit_outlined,
+                              color: theme.colorScheme.primary,
+                            ),
+                            onTap: () => showDialog<void>(
+                              context: context,
+                              builder: (_) => NotesDialog(
+                                notes: album.notes,
+                                onSave: (value) =>
+                                    collection.setNotes(albumId, value),
+                              ),
                             ),
                           ),
-                        ),
                         const SizedBox(height: 28),
                         Align(
                           alignment: Alignment.centerLeft,

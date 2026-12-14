@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 class AlbumArtwork extends StatelessWidget {
   final String title;
-  const AlbumArtwork({super.key, required this.title});
+  final String? url;
+  const AlbumArtwork({super.key, required this.title, this.url});
 
   static const colours = [
     Color(0xff84acba),
@@ -15,6 +16,23 @@ class AlbumArtwork extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (url == null) return placeholder();
+    return AspectRatio(
+      aspectRatio: 1,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.network(
+          url!,
+          fit: BoxFit.cover,
+          frameBuilder: (_, child, frame, _) =>
+              frame == null ? placeholder() : child,
+          errorBuilder: (_, _, _) => placeholder(),
+        ),
+      ),
+    );
+  }
+
+  Widget placeholder() {
     //give each missing cover a consistent colour
     final index = title.codeUnits.fold(0, (sum, n) => sum + n) % colours.length;
     final colour = colours[index];

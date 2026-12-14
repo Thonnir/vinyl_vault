@@ -28,6 +28,9 @@ void main() {
                     ],
                     'release-group': {'id': 'group'},
                     'country': 'GB',
+                    'label-info': [
+                      {'catalog-number': 'LP-1993'},
+                    ],
                     'date': '1993-07-05',
                     'media': [
                       {'format': format},
@@ -45,6 +48,7 @@ void main() {
     expect(results, hasLength(2));
     expect(results.first.groupId, 'group');
     expect(results.first.country, 'GB');
+    expect(results.first.catalogueNumber, 'LP-1993');
     expect(results.first.album.artist, 'Björk');
     expect(results.first.album.releaseYear, 1993);
     expect(results.first.album.vinylCount, 1);

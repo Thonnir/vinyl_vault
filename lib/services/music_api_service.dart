@@ -72,12 +72,16 @@ class MusicApiService {
     for (final item in releases.whereType<Map<String, dynamic>>()) {
       final album = _album(item);
       if (album == null) continue;
+      final labels = item['label-info'] as List? ?? [];
       results.add(
         MusicRelease(
           album: album,
           groupId: item['release-group']?['id'] ?? album.id,
           country: item['country'],
           edition: item['disambiguation'],
+          catalogueNumber: labels.isEmpty
+              ? null
+              : labels.first['catalog-number'],
         ),
       );
     }

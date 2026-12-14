@@ -9,6 +9,7 @@ import '../widgets/album_card.dart';
 import '../widgets/collection_stats.dart';
 
 import 'album_detail_screen.dart';
+import 'discover_screen.dart';
 
 class CollectionScreen extends StatefulWidget {
   const CollectionScreen({super.key});
@@ -38,9 +39,24 @@ class _CollectionScreenState extends State<CollectionScreen> {
     );
     return Scaffold(
       appBar: AppBar(title: const Text('Vinyl Vault')),
+      floatingActionButton: collection.loadFailed
+          ? null
+          : FloatingActionButton(
+              tooltip: 'Pridať album',
+              onPressed: () {
+                FocusScope.of(context).unfocus();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const DiscoverScreen(),
+                  ),
+                );
+              },
+              child: const Icon(Icons.add),
+            ),
       body: SafeArea(
         child: ListView(
-          padding: pagePadding,
+          padding: pagePadding.copyWith(bottom: 88),
           children: [
             if (collection.loadFailed)
               const Text(
