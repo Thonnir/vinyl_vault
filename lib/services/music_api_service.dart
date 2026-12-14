@@ -1,0 +1,153 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../models/album.dart';
+import '../models/music_release.dart';
+import '../models/track.dart';
+
+class MusicApiService {
+  final http.Client _client;
+  MusicApiService(this._client);
+
+  void close() => _client.close();
+
+  //musicbrainz allows one request per second
+  Future<void> _nextRequest = Future.value();
+
+  Future<http.Response> _request(Uri uri) async {
+    final turn = _nextRequest;
+    _nextRequest = turn.then(
+      (_) => Future<void>.delayed(const Duration(milliseconds: 1100)),
+    );
+    await turn;
+
+    return _client
+        .get(
+          uri,
+          headers: {
+            'User-Agent':
+                'VinylVault/1.0 (https://github.com/Thonnir/vinyl_vault)',
+          },
+        )
+        .timeout(const Duration(seconds: 15));
+  }
+
+  Future<Map<String, dynamic>> _get(
+    String path,
+    Map<String, String> params,
+  ) async {
+    final uri = Uri.https('musicbrainz.org', '/ws/2/release/$path', {
+      ...params,
+      'fmt': 'json',
+    });
+    var response = await _request(uri);
+    if (response.statusCode == 503 && response.headers['retry-after'] == null) {
+      response = await _request(uri);
+    }
+    if (response.statusCode != 200) {
+      throw http.ClientException(
+        'MusicBrainz HTTP ${response.statusCode}',
+        uri,
+      );
+    }
+    final data = jsonDecode(utf8.decode(response.bodyBytes));
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException('Expected an object');
+    }
+    return data;
+  }
+
+  Future<List<MusicRelease>> search(String input, {int offset = 0}) async {
+    if (input.trim().isEmpty) return [];
+    final text = input.trim().replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+    final data = await _get('', {
+      'query': '(artist:"$text" OR release:"$text") AND format:*vinyl*',
+      'limit': '100',
+      if (offset > 0) 'offset': offset.toString(),
+    });
+    final results = <MusicRelease>[];
+    final releases = data['releases'];
+    if (releases is! List) throw const FormatException('Missing releases');
+    for (final item in releases.whereType<Map<String, dynamic>>()) {
+      final album = _album(item);
+      if (album == null) continue;
+      results.add(
+        MusicRelease(
+          album: album,
+          groupId: item['release-group']?['id'] ?? album.id,
+          country: item['country'],
+          edition: item['disambiguation'],
+        ),
+      );
+    }
+    return results;
+  }
+
+  Future<Album> lookup(String id) async {
+    final item = await _get(id, {'inc': 'recordings artist-credits genres'});
+    final album = _album(item);
+    if (album == null || album.id != id) {
+      throw const FormatException('Invalid vinyl release');
+    }
+    return album;
+  }
+
+  Album? _album(Map<String, dynamic> item) {
+    final id = item['id'];
+    final title = item['title'];
+    final media = (item['media'] as List? ?? [])
+        .whereType<Map<String, dynamic>>()
+        .where(
+          (m) => (m['format'] ?? '').toString().toLowerCase().contains('vinyl'),
+        )
+        .toList();
+    if (id is! String ||
+        id.isEmpty ||
+        title is! String ||
+        title.isEmpty ||
+        media.isEmpty) {
+      return null;
+    }
+    final credits = item['artist-credit'] as List? ?? [];
+    final artist = credits
+        .map(
+          (c) =>
+              "${c['name'] ?? c['artist']?['name'] ?? ''}${c['joinphrase'] ?? ''}",
+        )
+        .join()
+        .trim();
+    final year = int.tryParse((item['date'] ?? '').toString().split('-').first);
+    final tracks = <Track>[];
+    //count physical records only, even when the box includes a bonus cd
+    for (int i = 0; i < media.length; i++) {
+      final songs = media[i]['tracks'] as List? ?? [];
+      for (final song in songs) {
+        final recording = song['recording'];
+        final name = song['title'] ?? recording?['title'];
+        if (name is! String || name.isEmpty) continue;
+        tracks.add(
+          Track(
+            title: name,
+            discNumber: i + 1,
+            position: song['number']?.toString(),
+            durationMs: song['length'] ?? recording?['length'],
+          ),
+        );
+      }
+    }
+    final genres = item['genres'] as List? ?? [];
+    return Album(
+      id: id,
+      title: title,
+      artist: artist.isEmpty ? '—' : artist,
+      releaseYear: year,
+      vinylCount: media.length,
+      tracks: tracks,
+      genre: genres.isEmpty ? null : genres.first['name'],
+      artworkUrl: item['cover-art-archive']?['front'] == true
+          ? 'https://coverartarchive.org/release/$id/front-500'
+          : null,
+    );
+  }
+}

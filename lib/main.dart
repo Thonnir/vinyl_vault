@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'providers/collection_provider.dart';
-import 'services/storage_service.dart';
 import 'screens/collection_screen.dart';
+import 'services/music_api_service.dart';
+import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -21,8 +23,16 @@ class VinylVaultApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => CollectionProvider(StorageService(prefs)),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => CollectionProvider(StorageService(prefs)),
+        ),
+        Provider(
+          create: (_) => MusicApiService(http.Client()),
+          dispose: (_, api) => api.close(),
+        ),
+      ],
       child: MaterialApp(
         title: 'Vinyl Vault',
         debugShowCheckedModeBanner: false,
