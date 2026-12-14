@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:provider/provider.dart';
+
+import '../providers/collection_provider.dart';
 import '../theme/app_theme.dart';
 
 class CollectionScreen extends StatelessWidget {
@@ -8,6 +11,15 @@ class CollectionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final collection = context.watch<CollectionProvider>();
+    final count = collection.owned.length;
+    String message = 'Zbierka je zatiaľ prázdna.';
+    if (collection.loadFailed) {
+      message =
+          'Zbierku sa nepodarilo načítať. Uložené údaje zostali nezmenené.';
+    } else if (count > 0) {
+      message = 'Počet albumov: $count';
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Vinyl Vault')),
       body: SafeArea(
@@ -24,7 +36,7 @@ class CollectionScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Zbierka je zatiaľ prázdna.',
+                  message,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleLarge,
                 ),
