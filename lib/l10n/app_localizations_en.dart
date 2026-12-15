@@ -278,11 +278,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearWarning =>
-      'All albums, notes and ratings in both lists will be deleted. This cannot be undone.';
+      'All albums, notes, personal lyrics and ratings in both lists will be deleted. This cannot be undone.';
 
   @override
   String get restoreWarning =>
-      'Demo albums will replace both lists. Your notes and ratings will be lost. This cannot be undone.';
+      'Demo albums will replace both lists. Your notes, personal lyrics and ratings will be lost. This cannot be undone.';
 
   @override
   String get clear => 'Clear';
@@ -298,7 +298,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupInfo =>
-      'The backup includes both lists, notes and saved covers. Keep it private.';
+      'The backup includes both lists, notes, personal lyrics and saved covers. Keep it private.';
 
   @override
   String get backupSaved => 'Backup saved.';
@@ -312,6 +312,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String replaceLists(int owned, int wanted) {
-    return 'Collection: $owned • Wishlist: $wanted\n\nThis backup will replace both lists, including notes and ratings. This cannot be undone.';
+    return 'Collection: $owned • Wishlist: $wanted\n\nThis backup will replace both lists, including notes, personal lyrics and ratings. This cannot be undone.';
   }
+
+  @override
+  String get booklet => 'Lyrics';
+
+  @override
+  String get trackIndex => 'Track index';
+
+  @override
+  String get myLyrics => 'Personal lyrics';
+
+  @override
+  String get editLyrics => 'Edit personal lyrics';
+
+  @override
+  String get addLyrics => 'Add personal lyrics';
+
+  @override
+  String get deleteLyrics => 'Delete personal lyrics?';
+
+  @override
+  String get lyricsCount => 'Personal lyrics to delete';
+
+  @override
+  String get another => 'Find another version';
+
+  @override
+  String get chooseLyrics => 'Choose a version';
+
+  @override
+  String get sourceLink => 'Open source';
+
+  @override
+  String get instrumental => 'Instrumental';
+
+  @override
+  String get missingLyrics => 'No lyrics found.';
+
+  @override
+  String get lyricsError => 'Couldn’t load lyrics from LRCLIB.';
+
+  @override
+  String get fontSize => 'Text size';
+
+  @override
+  String get alignLyrics => 'Text alignment';
+
+  @override
+  String get stayAwake => 'Keep screen awake';
+
+  @override
+  String get flipSide => 'Flip the record';
+
+  @override
+  String get changeDisc => 'Change the record';
+
+  @override
+  String get prevSong => 'Previous';
+
+  @override
+  String get nextSong => 'Next';
+
+  @override
+  String get smallText => 'Small';
+
+  @override
+  String get mediumText => 'Medium';
+
+  @override
+  String get largeText => 'Large';
+
+  @override
+  String get leftText => 'Left';
+
+  @override
+  String get centerText => 'Centre';
 }

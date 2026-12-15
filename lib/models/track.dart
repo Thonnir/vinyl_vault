@@ -3,6 +3,9 @@ class Track {
   final String? id;
   final String? recordingId;
   final String? artist;
+  final String? personalLyrics;
+  final int? lyricsId;
+  final bool instrumental;
   final String title;
   final int? discNumber;
   //keep the original position so we don't lose side labels like k3
@@ -11,6 +14,9 @@ class Track {
 
   const Track({
     required this.title,
+    this.personalLyrics,
+    this.lyricsId,
+    this.instrumental = false,
     this.id,
     this.recordingId,
     this.artist,
@@ -28,6 +34,9 @@ class Track {
 
   factory Track.fromJson(Map<String, dynamic> json) {
     return Track(
+      personalLyrics: json['personalLyrics'] as String?,
+      lyricsId: json['lyricsId'] as int?,
+      instrumental: json['instrumental'] == true,
       id: json['id'] as String?,
       recordingId: json['recordingId'] as String?,
       artist: json['artist'] as String?,
@@ -40,6 +49,9 @@ class Track {
 
   Map<String, dynamic> toJson() {
     return {
+      if (personalLyrics != null) 'personalLyrics': personalLyrics,
+      if (lyricsId != null) 'lyricsId': lyricsId,
+      if (instrumental) 'instrumental': true,
       'id': id,
       'recordingId': recordingId,
       'artist': artist,

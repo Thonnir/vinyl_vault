@@ -280,11 +280,11 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get clearWarning =>
-      'Odstránia sa všetky albumy z oboch zoznamov vrátane poznámok a hodnotení. Tento krok sa nedá vrátiť.';
+      'Odstránia sa všetky albumy z oboch zoznamov vrátane poznámok, vlastných textov a hodnotení. Tento krok sa nedá vrátiť.';
 
   @override
   String get restoreWarning =>
-      'Ukážkové albumy nahradia zbierku aj zoznam želaní. Prídete o vlastné poznámky a hodnotenia. Tento krok sa nedá vrátiť.';
+      'Ukážkové albumy nahradia zbierku aj zoznam želaní. Prídete o vlastné poznámky, vlastné texty a hodnotenia. Tento krok sa nedá vrátiť.';
 
   @override
   String get clear => 'Vymazať';
@@ -300,7 +300,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get backupInfo =>
-      'Záloha obsahuje oba zoznamy, poznámky aj uložené obaly. Uchovajte ju v súkromí.';
+      'Záloha obsahuje oba zoznamy, poznámky, vlastné texty aj uložené obaly. Uchovajte ju v súkromí.';
 
   @override
   String get backupSaved => 'Záloha bola uložená.';
@@ -315,6 +315,81 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String replaceLists(int owned, int wanted) {
-    return 'Zbierka: $owned • Zoznam želaní: $wanted\n\nZáloha nahradí oba zoznamy vrátane poznámok a hodnotení. Tento krok sa nedá vrátiť.';
+    return 'Zbierka: $owned • Zoznam želaní: $wanted\n\nZáloha nahradí oba zoznamy vrátane poznámok, vlastných textov a hodnotení. Tento krok sa nedá vrátiť.';
   }
+
+  @override
+  String get booklet => 'Text skladby';
+
+  @override
+  String get trackIndex => 'Zoznam skladieb';
+
+  @override
+  String get myLyrics => 'Vlastný text';
+
+  @override
+  String get editLyrics => 'Upraviť vlastný text';
+
+  @override
+  String get addLyrics => 'Pridať vlastný text';
+
+  @override
+  String get deleteLyrics => 'Odstrániť vlastný text?';
+
+  @override
+  String get lyricsCount => 'Počet vlastných textov na odstránenie';
+
+  @override
+  String get another => 'Nájsť inú verziu';
+
+  @override
+  String get chooseLyrics => 'Vybrať verziu';
+
+  @override
+  String get sourceLink => 'Otvoriť zdroj';
+
+  @override
+  String get instrumental => 'Inštrumentálna skladba';
+
+  @override
+  String get missingLyrics => 'Text sa nenašiel.';
+
+  @override
+  String get lyricsError => 'Nepodarilo sa načítať text z LRCLIB.';
+
+  @override
+  String get fontSize => 'Veľkosť písma';
+
+  @override
+  String get alignLyrics => 'Zarovnanie textu';
+
+  @override
+  String get stayAwake => 'Ponechať zapnutú obrazovku';
+
+  @override
+  String get flipSide => 'Otočte platňu';
+
+  @override
+  String get changeDisc => 'Vymeňte platňu';
+
+  @override
+  String get prevSong => 'Predošlá';
+
+  @override
+  String get nextSong => 'Ďalšia';
+
+  @override
+  String get smallText => 'Malé';
+
+  @override
+  String get mediumText => 'Stredné';
+
+  @override
+  String get largeText => 'Veľké';
+
+  @override
+  String get leftText => 'Vľavo';
+
+  @override
+  String get centerText => 'Na stred';
 }

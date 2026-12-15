@@ -114,17 +114,17 @@
   "language": "Jazyk",
   "clearLists": "Vymazať zbierku a zoznam želaní",
   "restoreDemo": "Obnoviť ukážkovú zbierku",
-  "clearWarning": "Odstránia sa všetky albumy z oboch zoznamov vrátane poznámok a hodnotení. Tento krok sa nedá vrátiť.",
-  "restoreWarning": "Ukážkové albumy nahradia zbierku aj zoznam želaní. Prídete o vlastné poznámky a hodnotenia. Tento krok sa nedá vrátiť.",
+  "clearWarning": "Odstránia sa všetky albumy z oboch zoznamov vrátane poznámok, vlastných textov a hodnotení. Tento krok sa nedá vrátiť.",
+  "restoreWarning": "Ukážkové albumy nahradia zbierku aj zoznam želaní. Prídete o vlastné poznámky, vlastné texty a hodnotenia. Tento krok sa nedá vrátiť.",
   "clear": "Vymazať",
   "restore": "Obnoviť",
   "exportBackup": "Uložiť zálohu JSON",
   "importBackup": "Obnoviť zo zálohy JSON",
-  "backupInfo": "Záloha obsahuje oba zoznamy, poznámky aj uložené obaly. Uchovajte ju v súkromí.",
+  "backupInfo": "Záloha obsahuje oba zoznamy, poznámky, vlastné texty aj uložené obaly. Uchovajte ju v súkromí.",
   "backupSaved": "Záloha bola uložená.",
   "backupError": "Zálohu sa nepodarilo vytvoriť. Skontrolujte obaly a voľné miesto.",
   "invalidBackup": "Zálohu sa nepodarilo načítať. Skontrolujte súbor JSON.",
-  "replaceLists": "Zbierka: {owned} • Zoznam želaní: {wanted}\n\nZáloha nahradí oba zoznamy vrátane poznámok a hodnotení. Tento krok sa nedá vrátiť.",
+  "replaceLists": "Zbierka: {owned} • Zoznam želaní: {wanted}\n\nZáloha nahradí oba zoznamy vrátane poznámok, vlastných textov a hodnotení. Tento krok sa nedá vrátiť.",
   "@replaceLists": {
     "placeholders": {
       "owned": {
@@ -134,5 +134,30 @@
         "type": "int"
       }
     }
-  }
+  },
+  "booklet": "Text skladby",
+  "trackIndex": "Zoznam skladieb",
+  "myLyrics": "Vlastný text",
+  "editLyrics": "Upraviť vlastný text",
+  "addLyrics": "Pridať vlastný text",
+  "deleteLyrics": "Odstrániť vlastný text?",
+  "lyricsCount": "Počet vlastných textov na odstránenie",
+  "another": "Nájsť inú verziu",
+  "chooseLyrics": "Vybrať verziu",
+  "sourceLink": "Otvoriť zdroj",
+  "instrumental": "Inštrumentálna skladba",
+  "missingLyrics": "Text sa nenašiel.",
+  "lyricsError": "Nepodarilo sa načítať text z LRCLIB.",
+  "fontSize": "Veľkosť písma",
+  "alignLyrics": "Zarovnanie textu",
+  "stayAwake": "Ponechať zapnutú obrazovku",
+  "flipSide": "Otočte platňu",
+  "changeDisc": "Vymeňte platňu",
+  "prevSong": "Predošlá",
+  "nextSong": "Ďalšia",
+  "smallText": "Malé",
+  "mediumText": "Stredné",
+  "largeText": "Veľké",
+  "leftText": "Vľavo",
+  "centerText": "Na stred"
 }

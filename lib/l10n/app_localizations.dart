@@ -617,13 +617,13 @@ abstract class AppLocalizations {
   /// No description provided for @clearWarning.
   ///
   /// In sk, this message translates to:
-  /// **'Odstránia sa všetky albumy z oboch zoznamov vrátane poznámok a hodnotení. Tento krok sa nedá vrátiť.'**
+  /// **'Odstránia sa všetky albumy z oboch zoznamov vrátane poznámok, vlastných textov a hodnotení. Tento krok sa nedá vrátiť.'**
   String get clearWarning;
 
   /// No description provided for @restoreWarning.
   ///
   /// In sk, this message translates to:
-  /// **'Ukážkové albumy nahradia zbierku aj zoznam želaní. Prídete o vlastné poznámky a hodnotenia. Tento krok sa nedá vrátiť.'**
+  /// **'Ukážkové albumy nahradia zbierku aj zoznam želaní. Prídete o vlastné poznámky, vlastné texty a hodnotenia. Tento krok sa nedá vrátiť.'**
   String get restoreWarning;
 
   /// No description provided for @clear.
@@ -653,7 +653,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupInfo.
   ///
   /// In sk, this message translates to:
-  /// **'Záloha obsahuje oba zoznamy, poznámky aj uložené obaly. Uchovajte ju v súkromí.'**
+  /// **'Záloha obsahuje oba zoznamy, poznámky, vlastné texty aj uložené obaly. Uchovajte ju v súkromí.'**
   String get backupInfo;
 
   /// No description provided for @backupSaved.
@@ -677,8 +677,158 @@ abstract class AppLocalizations {
   /// No description provided for @replaceLists.
   ///
   /// In sk, this message translates to:
-  /// **'Zbierka: {owned} • Zoznam želaní: {wanted}\n\nZáloha nahradí oba zoznamy vrátane poznámok a hodnotení. Tento krok sa nedá vrátiť.'**
+  /// **'Zbierka: {owned} • Zoznam želaní: {wanted}\n\nZáloha nahradí oba zoznamy vrátane poznámok, vlastných textov a hodnotení. Tento krok sa nedá vrátiť.'**
   String replaceLists(int owned, int wanted);
+
+  /// No description provided for @booklet.
+  ///
+  /// In sk, this message translates to:
+  /// **'Text skladby'**
+  String get booklet;
+
+  /// No description provided for @trackIndex.
+  ///
+  /// In sk, this message translates to:
+  /// **'Zoznam skladieb'**
+  String get trackIndex;
+
+  /// No description provided for @myLyrics.
+  ///
+  /// In sk, this message translates to:
+  /// **'Vlastný text'**
+  String get myLyrics;
+
+  /// No description provided for @editLyrics.
+  ///
+  /// In sk, this message translates to:
+  /// **'Upraviť vlastný text'**
+  String get editLyrics;
+
+  /// No description provided for @addLyrics.
+  ///
+  /// In sk, this message translates to:
+  /// **'Pridať vlastný text'**
+  String get addLyrics;
+
+  /// No description provided for @deleteLyrics.
+  ///
+  /// In sk, this message translates to:
+  /// **'Odstrániť vlastný text?'**
+  String get deleteLyrics;
+
+  /// No description provided for @lyricsCount.
+  ///
+  /// In sk, this message translates to:
+  /// **'Počet vlastných textov na odstránenie'**
+  String get lyricsCount;
+
+  /// No description provided for @another.
+  ///
+  /// In sk, this message translates to:
+  /// **'Nájsť inú verziu'**
+  String get another;
+
+  /// No description provided for @chooseLyrics.
+  ///
+  /// In sk, this message translates to:
+  /// **'Vybrať verziu'**
+  String get chooseLyrics;
+
+  /// No description provided for @sourceLink.
+  ///
+  /// In sk, this message translates to:
+  /// **'Otvoriť zdroj'**
+  String get sourceLink;
+
+  /// No description provided for @instrumental.
+  ///
+  /// In sk, this message translates to:
+  /// **'Inštrumentálna skladba'**
+  String get instrumental;
+
+  /// No description provided for @missingLyrics.
+  ///
+  /// In sk, this message translates to:
+  /// **'Text sa nenašiel.'**
+  String get missingLyrics;
+
+  /// No description provided for @lyricsError.
+  ///
+  /// In sk, this message translates to:
+  /// **'Nepodarilo sa načítať text z LRCLIB.'**
+  String get lyricsError;
+
+  /// No description provided for @fontSize.
+  ///
+  /// In sk, this message translates to:
+  /// **'Veľkosť písma'**
+  String get fontSize;
+
+  /// No description provided for @alignLyrics.
+  ///
+  /// In sk, this message translates to:
+  /// **'Zarovnanie textu'**
+  String get alignLyrics;
+
+  /// No description provided for @stayAwake.
+  ///
+  /// In sk, this message translates to:
+  /// **'Ponechať zapnutú obrazovku'**
+  String get stayAwake;
+
+  /// No description provided for @flipSide.
+  ///
+  /// In sk, this message translates to:
+  /// **'Otočte platňu'**
+  String get flipSide;
+
+  /// No description provided for @changeDisc.
+  ///
+  /// In sk, this message translates to:
+  /// **'Vymeňte platňu'**
+  String get changeDisc;
+
+  /// No description provided for @prevSong.
+  ///
+  /// In sk, this message translates to:
+  /// **'Predošlá'**
+  String get prevSong;
+
+  /// No description provided for @nextSong.
+  ///
+  /// In sk, this message translates to:
+  /// **'Ďalšia'**
+  String get nextSong;
+
+  /// No description provided for @smallText.
+  ///
+  /// In sk, this message translates to:
+  /// **'Malé'**
+  String get smallText;
+
+  /// No description provided for @mediumText.
+  ///
+  /// In sk, this message translates to:
+  /// **'Stredné'**
+  String get mediumText;
+
+  /// No description provided for @largeText.
+  ///
+  /// In sk, this message translates to:
+  /// **'Veľké'**
+  String get largeText;
+
+  /// No description provided for @leftText.
+  ///
+  /// In sk, this message translates to:
+  /// **'Vľavo'**
+  String get leftText;
+
+  /// No description provided for @centerText.
+  ///
+  /// In sk, this message translates to:
+  /// **'Na stred'**
+  String get centerText;
 }
 
 class _AppLocalizationsDelegate

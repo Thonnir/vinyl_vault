@@ -17,36 +17,42 @@ Widget _cover(Album album, double size) => SizedBox.square(
   child: AlbumArtwork(albumId: album.id, title: album.title, url: album.cover),
 );
 
-Future<bool?> showRemovalDialog(BuildContext context, Album album) =>
-    showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: Text(context.l10n.removeTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _cover(album, 96),
-            const SizedBox(height: 8),
-            Text(album.artist, style: Theme.of(context).textTheme.titleMedium),
-            Text(context.l10n.removeQuestion(album.title)),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.cancel),
+Future<bool?> showRemovalDialog(
+  BuildContext context,
+  Album album,
+) => showDialog<bool>(
+  context: context,
+  builder: (context) => AlertDialog(
+    scrollable: true,
+    title: Text(context.l10n.removeTitle),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _cover(album, 96),
+        const SizedBox(height: 8),
+        Text(album.artist, style: Theme.of(context).textTheme.titleMedium),
+        Text(context.l10n.removeQuestion(album.title)),
+        if (album.tracks.any((t) => t.personalLyrics != null))
+          Text(
+            '${context.l10n.lyricsCount}: ${album.tracks.where((t) => t.personalLyrics != null).length}',
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              context.l10n.remove,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ),
-        ],
+      ],
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context, false),
+        child: Text(context.l10n.cancel),
       ),
-    );
+      TextButton(
+        onPressed: () => Navigator.pop(context, true),
+        child: Text(
+          context.l10n.remove,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+      ),
+    ],
+  ),
+);
 
 enum _Action { favourite, rate, edit, move, remove, own, wish }
 

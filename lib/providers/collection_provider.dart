@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../models/album.dart';
+import '../models/track.dart';
 import '../models/collection_view.dart';
 import '../services/artwork_service.dart';
 import '../services/backup_service.dart';
@@ -132,6 +133,24 @@ class CollectionProvider extends ChangeNotifier {
   Future<void> _edit(String id, Album Function(Album) change) => _queue(() {
     final album = _albums.firstWhere((a) => a.id == id);
     return _update(change(album));
+  });
+
+  Future<void> saveLyrics(
+    String albumId,
+    String trackId, {
+    String? personal,
+    int? match,
+    bool instrumental = false,
+  }) => _edit(albumId, (album) {
+    final tracks = [...album.tracks];
+    final track = tracks.singleWhere((t) => t.id == trackId);
+    //keep the selected version underneath a personal entry
+    tracks[tracks.indexOf(track)] = Track.fromJson({
+      ...track.toJson(),
+      if (match == null) 'personalLyrics': personal,
+      if (match != null) ...{'lyricsId': match, 'instrumental': instrumental},
+    });
+    return album.copyWith(tracks: tracks);
   });
 
   Future<void> toggleFavourite(String id) =>
