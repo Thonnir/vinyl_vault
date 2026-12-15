@@ -4,7 +4,7 @@ const _background = Color(0xFF181714);
 const _surface = Color(0xFF28251F);
 const _gold = Color(0xFFD4B483);
 const _cream = Color(0xFFF4EADB);
-const _muted = Color(0xFFA49B8D);
+const _muted = Color(0xFFB7AD9E);
 
 const pagePadding = EdgeInsets.all(16);
 
@@ -23,6 +23,7 @@ final appTheme = ThemeData(
   appBarTheme: const AppBarTheme(
     backgroundColor: _background,
     foregroundColor: _gold,
+    surfaceTintColor: Colors.transparent,
     centerTitle: false,
     titleSpacing: 16,
     titleTextStyle: TextStyle(
@@ -30,10 +31,6 @@ final appTheme = ThemeData(
       fontWeight: FontWeight.bold,
       color: _cream,
     ),
-  ),
-  floatingActionButtonTheme: const FloatingActionButtonThemeData(
-    backgroundColor: _gold,
-    foregroundColor: _background,
   ),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,

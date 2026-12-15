@@ -17,26 +17,34 @@ class WishlistScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.wishlist),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: IconButton.filled(
+              tooltip: context.l10n.addAlbum,
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      const DiscoverScreen(destination: AlbumStatus.wanted),
+                ),
+              ),
+              icon: Icon(
+                Icons.add,
+                color: Theme.of(context).colorScheme.onPrimary,
+              ),
+            ),
+          ),
+        ],
         leading: IconButton(
           tooltip: context.l10n.back,
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: context.l10n.addAlbum,
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute<void>(
-            builder: (_) =>
-                const DiscoverScreen(destination: AlbumStatus.wanted),
-          ),
-        ),
-        child: const Icon(Icons.add),
-      ),
       body: SafeArea(
         child: ListView(
-          padding: pagePadding.copyWith(bottom: 88),
+          padding: pagePadding,
           children: [
             if (wanted.isEmpty) ...[
               const SizedBox(height: 48),

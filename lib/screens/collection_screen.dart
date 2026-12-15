@@ -66,7 +66,10 @@ class _CollectionScreenState extends State<CollectionScreen> {
     final visible = view.apply(albums, query: search.text);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Vinyl Vault'),
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text('Vinyl Vault'),
+        ),
         actions: [
           if (!collection.loadFailed)
             IconButton(
@@ -100,26 +103,31 @@ class _CollectionScreenState extends State<CollectionScreen> {
               setState(() => view = CollectionView(sort: view.sort));
             },
           ),
+          if (!collection.loadFailed)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: IconButton.filled(
+                tooltip: context.l10n.addAlbum,
+                onPressed: () {
+                  FocusScope.of(context).unfocus();
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const DiscoverScreen(),
+                    ),
+                  );
+                },
+                icon: Icon(
+                  Icons.add,
+                  color: Theme.of(context).colorScheme.onPrimary,
+                ),
+              ),
+            ),
         ],
       ),
-      floatingActionButton: collection.loadFailed
-          ? null
-          : FloatingActionButton(
-              tooltip: context.l10n.addAlbum,
-              onPressed: () {
-                FocusScope.of(context).unfocus();
-                Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const DiscoverScreen(),
-                  ),
-                );
-              },
-              child: const Icon(Icons.add),
-            ),
       body: SafeArea(
         child: ListView(
-          padding: pagePadding.copyWith(bottom: 88),
+          padding: pagePadding,
           children: [
             if (collection.loadFailed)
               Text(context.l10n.loadError)
