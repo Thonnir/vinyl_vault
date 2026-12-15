@@ -83,10 +83,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     if (release.catalogueNumber?.isNotEmpty == true) release.catalogueNumber,
   ].join(' · ');
 
-  Future<void> openAlbum(
-    List<MusicRelease> releases, {
-    bool quick = false,
-  }) async {
+  Future<void> openAlbum(List<MusicRelease> releases, {Offset? anchor}) async {
     FocusScope.of(context).unfocus();
     final collection = context.read<CollectionProvider>();
     final release = releases.length == 1
@@ -125,13 +122,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           );
     if (!mounted || release == null) return;
     final id = release.album.id;
-    if (quick) {
+    if (anchor != null) {
       await showAlbumActions(
         context,
         collection.findById(id) ??
             release.album.copyWith(
               artworkUrl: 'https://coverartarchive.org/release/$id/front-250',
             ),
+        anchor: anchor,
       );
       return;
     }
@@ -216,39 +214,49 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   final saved = releases.any(
                     (item) => collection.findById(item.album.id) != null,
                   );
-                  return ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 6,
-                    ),
-                    leading: SizedBox.square(
-                      dimension: 54,
-                      child: AlbumArtwork(
-                        title: album.title,
-                        url:
-                            'https://coverartarchive.org/release/${album.id}/front-250',
+                  return Builder(
+                    builder: (context) => ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
                       ),
+                      leading: SizedBox.square(
+                        dimension: 54,
+                        child: AlbumArtwork(
+                          title: album.title,
+                          url:
+                              'https://coverartarchive.org/release/${album.id}/front-250',
+                        ),
+                      ),
+                      title: Text(album.title),
+                      subtitle: Text(
+                        [
+                          album.artist,
+                          if (releases.length == 1)
+                            editionLabel(releases.first)
+                          else ...[
+                            if (album.releaseYear != null) album.releaseYear,
+                            context.l10n.editions(releases.length),
+                          ],
+                        ].join(' · '),
+                      ),
+                      trailing: saved
+                          ? Icon(
+                              Icons.check_circle,
+                              semanticLabel: context.l10n.saved,
+                            )
+                          : const Icon(Icons.chevron_right),
+                      onTap: () => openAlbum(releases),
+                      onLongPress: () {
+                        final row = context.findRenderObject()! as RenderBox;
+                        openAlbum(
+                          releases,
+                          anchor: row.localToGlobal(
+                            Offset(40, row.size.height / 2),
+                          ),
+                        );
+                      },
                     ),
-                    title: Text(album.title),
-                    subtitle: Text(
-                      [
-                        album.artist,
-                        if (releases.length == 1)
-                          editionLabel(releases.first)
-                        else ...[
-                          if (album.releaseYear != null) album.releaseYear,
-                          context.l10n.editions(releases.length),
-                        ],
-                      ].join(' · '),
-                    ),
-                    trailing: saved
-                        ? Icon(
-                            Icons.check_circle,
-                            semanticLabel: context.l10n.saved,
-                          )
-                        : const Icon(Icons.chevron_right),
-                    onTap: () => openAlbum(releases),
-                    onLongPress: () => openAlbum(releases, quick: true),
                   );
                 },
               ),

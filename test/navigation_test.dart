@@ -35,6 +35,29 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('dismiss quick actions from the cover or outside the panel', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      Album(id: 'sun', title: 'Sun', artist: 'Trio', status: AlbumStatus.owned),
+    );
+    for (final outside in [true, false]) {
+      await hold(tester);
+      final panel = find.byKey(const ValueKey('albumMenu'));
+      final rect = tester.getRect(panel);
+      expect(rect.width, lessThanOrEqualTo(312));
+      await tester.tapAt(
+        outside
+            ? rect.topRight + const Offset(6, 30)
+            : rect.topLeft + const Offset(42, 40),
+      );
+      await tester.pumpAndSettle();
+      expect(panel, findsNothing);
+      expect(find.byType(AlbumCard), findsNWidgets(2));
+    }
+  });
+
   testWidgets('long press to favourite, rate, clear and confirm removal', (
     tester,
   ) async {
@@ -110,6 +133,13 @@ void main() {
     await tester.tap(card);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
+    final flying = find.byElementPredicate(
+      (e) =>
+          e.widget is AlbumArtwork &&
+          e.findAncestorWidgetOfExactType<Scaffold>() == null,
+    );
+    final size = tester.getSize(flying);
+    expect(size.height, closeTo(size.width, .01));
     expect(find.byType(Hero, skipOffstage: false), findsAtLeastNWidgets(2));
     await tester.pumpAndSettle();
     expect(find.text('Detail albumu'), findsOneWidget);
@@ -158,6 +188,10 @@ void main() {
             e.widget is AlbumArtwork &&
             e.findAncestorWidgetOfExactType<Scaffold>() == null,
       );
+      if (offset == 0) {
+        final size = tester.getSize(flying);
+        expect(size.height, closeTo(size.width, .01));
+      }
       expect(flying, offset == 0 ? findsOneWidget : findsNothing);
       await tester.pumpAndSettle();
       expect(find.text('Vinyl Vault'), findsOneWidget);

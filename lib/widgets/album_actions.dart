@@ -50,7 +50,20 @@ Future<bool?> showRemovalDialog(BuildContext context, Album album) =>
 
 enum _Action { favourite, rate, edit, move, remove, own, wish }
 
-Future<void> showAlbumActions(BuildContext context, Album album) async {
+Future<void> showAlbumActions(
+  BuildContext context,
+  Album album, {
+  Offset? anchor,
+}) async {
+  final box = context.findRenderObject()! as RenderBox;
+  final point =
+      anchor ??
+      box.localToGlobal(Offset(box.size.width / 2, box.size.width / 2));
+  final screen = MediaQuery.sizeOf(context);
+  final alignment = FractionalOffset(
+    (point.dx / screen.width).clamp(0.0, 1.0),
+    (point.dy / screen.height).clamp(0.0, 1.0),
+  );
   FocusScope.of(context).unfocus();
   HapticFeedback.mediumImpact();
   final collection = context.read<CollectionProvider>();
@@ -61,7 +74,7 @@ Future<void> showAlbumActions(BuildContext context, Album album) async {
   int? rating;
   final action = await showDialog<_Action>(
     context: context,
-    barrierColor: Colors.black38,
+    barrierColor: Colors.black45,
     builder: (context) => StatefulBuilder(
       builder: (context, update) {
         final theme = Theme.of(context);
@@ -70,6 +83,7 @@ Future<void> showAlbumActions(BuildContext context, Album album) async {
               ? theme.colorScheme.error
               : null;
           return ListTile(
+            minTileHeight: 48,
             leading: Icon(icon, color: colour),
             title: Text(label, style: TextStyle(color: colour)),
             onTap: () {
@@ -82,38 +96,65 @@ Future<void> showAlbumActions(BuildContext context, Album album) async {
           );
         }
 
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 9, sigmaY: 9),
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(14),
-              child: SizedBox(
-                width: 336,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _cover(
-                      album,
-                      (MediaQuery.sizeOf(context).height * .29)
-                          .clamp(120, 260)
-                          .toDouble(),
+        //only the panel catches taps, leaving the rest for dismissal
+        return Padding(
+          padding: const EdgeInsets.all(14),
+          child: Align(
+            alignment: alignment,
+            child: SizedBox(
+              width: 306,
+              key: const ValueKey('albumMenu'),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                  child: Material(
+                    color: theme.colorScheme.surfaceContainerHigh.withValues(
+                      alpha: .90,
                     ),
-                    const SizedBox(height: 16),
-                    Material(
-                      borderRadius: BorderRadius.circular(22),
-                      clipBehavior: Clip.antiAlias,
-                      color: theme.colorScheme.surfaceContainerHigh,
+                    child: SingleChildScrollView(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          ListTile(
-                            title: Text(
-                              album.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleMedium,
+                          InkWell(
+                            onTap: () => Navigator.pop(context),
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Row(
+                                children: [
+                                  _cover(album, 60),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          album.title,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: theme.textTheme.titleMedium,
+                                        ),
+                                        Text(
+                                          album.artist,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: theme.textTheme.bodySmall,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Tooltip(
+                                    message: MaterialLocalizations.of(context)
+                                        .closeButtonTooltip,
+                                    child: const Padding(
+                                      padding: EdgeInsets.all(6),
+                                      child: Icon(Icons.close, size: 20),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            subtitle: Text(album.artist),
                           ),
                           const Divider(height: 1),
                           if (album.status == null) ...[
@@ -170,7 +211,7 @@ Future<void> showAlbumActions(BuildContext context, Album album) async {
                         ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
