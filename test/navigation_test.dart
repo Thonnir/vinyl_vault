@@ -5,6 +5,7 @@ import 'package:vinyl_vault/main.dart';
 import 'package:vinyl_vault/models/album.dart';
 import 'package:vinyl_vault/models/track.dart';
 import 'package:vinyl_vault/services/storage_service.dart';
+import 'package:vinyl_vault/widgets/album_artwork.dart';
 import 'package:vinyl_vault/widgets/album_card.dart';
 
 void main() {
@@ -60,6 +61,48 @@ void main() {
     expect(find.text('sun'), findsOneWidget);
     expect(find.byType(AlbumCard), findsOneWidget);
   });
+
+  for (final offset in [0.0, 80.0, 800.0]) {
+    testWidgets('return from a tracklist scrolled by $offset', (tester) async {
+      await openApp(
+        tester,
+        Album(
+          id: 'long',
+          title: 'Long album',
+          artist: 'Band',
+          status: AlbumStatus.owned,
+          tracks: List.generate(40, (i) => Track(title: 'Song $i')),
+        ),
+      );
+      await tester.tap(find.text('Long album'));
+      await tester.pumpAndSettle();
+      final scroll = tester.state<ScrollableState>(
+        find.byType(Scrollable).first,
+      );
+      if (offset == 0) {
+        scroll.position.jumpTo(800);
+        await tester.pumpAndSettle();
+      }
+      scroll.position.jumpTo(offset);
+      await tester.pumpAndSettle();
+      if (offset == 800) {
+        await tester.binding.handlePopRoute();
+      } else {
+        await tester.tap(find.byTooltip('Späť'));
+      }
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      //a flying cover lives in the navigator overlay outside either page
+      final flying = find.byElementPredicate(
+        (e) =>
+            e.widget is AlbumArtwork &&
+            e.findAncestorWidgetOfExactType<Scaffold>() == null,
+      );
+      expect(flying, offset == 0 ? findsOneWidget : findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.text('Vinyl Vault'), findsOneWidget);
+    });
+  }
 
   testWidgets('a six record box opens the last side on a narrow phone', (
     tester,

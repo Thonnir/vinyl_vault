@@ -106,14 +106,7 @@ class AlbumDetailScreen extends StatelessWidget {
                       children: [
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 300),
-                          child: Hero(
-                            tag: album.id,
-                            child: AlbumArtwork(
-                              albumId: album.id,
-                              title: album.title,
-                              url: album.cover,
-                            ),
-                          ),
+                          child: _DetailCover(album: album),
                         ),
                         const SizedBox(height: 20),
                         Text(
@@ -238,6 +231,35 @@ class AlbumDetailScreen extends StatelessWidget {
                 ),
               ),
       ),
+    );
+  }
+}
+
+class _DetailCover extends StatelessWidget {
+  final Album album;
+
+  const _DetailCover({required this.album});
+
+  @override
+  Widget build(BuildContext context) {
+    final scroll = Scrollable.of(context).position;
+    return ListenableBuilder(
+      listenable: scroll,
+      child: Hero(
+        tag: album.id,
+        child: AlbumArtwork(
+          albumId: album.id,
+          title: album.title,
+          url: album.cover,
+        ),
+      ),
+      builder: (context, child) {
+        //don't fly a clipped cover back from above the screen
+        return HeroMode(
+          enabled: scroll.pixels <= pagePadding.top,
+          child: child!,
+        );
+      },
     );
   }
 }
