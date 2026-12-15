@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/localization.dart';
 import '../models/album.dart';
 
 class CollectionStats extends StatelessWidget {
@@ -12,10 +13,13 @@ class CollectionStats extends StatelessWidget {
     final known = albums.every((a) => a.vinylCount != null);
     final records = albums.fold(0, (sum, a) => sum + (a.vinylCount ?? 0));
     final stats = {
-      'Albumy': albums.length.toString(),
-      'Platne': known ? records.toString() : '—',
-      'Interpreti': artists.length.toString(),
-      'Obľúbené': albums.where((a) => a.isFavourite).length.toString(),
+      context.l10n.albums: albums.length.toString(),
+      context.l10n.records: known ? records.toString() : '—',
+      context.l10n.artists: artists.length.toString(),
+      context.l10n.favourites: albums
+          .where((a) => a.isFavourite)
+          .length
+          .toString(),
     };
     return LayoutBuilder(
       builder: (context, constraints) {

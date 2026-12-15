@@ -80,6 +80,11 @@ class CollectionProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> clearLists() => _queue(() => _save([]));
+
+  Future<void> restoreDemo() =>
+      _queue(() async => _save(await _storage.demoAlbums()));
+
   Future<bool> add(Album album, AlbumStatus status) => _queue(() async {
     //multiple physical copies could get separate ids later
     if (findById(album.id) != null) return false;

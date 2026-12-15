@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/localization.dart';
 class NotesDialog extends StatefulWidget {
   final String notes;
   final Future<void> Function(String) onSave;
@@ -28,6 +29,7 @@ class _NotesDialogState extends State<NotesDialog> {
       if (!mounted) return;
       setState(() {
         saving = false;
+        if (!mounted) return;
         failed = true;
       });
     }
@@ -39,7 +41,7 @@ class _NotesDialogState extends State<NotesDialog> {
       canPop: !saving,
       child: AlertDialog(
         scrollable: true,
-        title: const Text('Poznámky'),
+        title: Text(context.l10n.notes),
         content: TextFormField(
           initialValue: draft,
           autofocus: true,
@@ -48,19 +50,19 @@ class _NotesDialogState extends State<NotesDialog> {
           maxLines: 6,
           onChanged: (value) => draft = value,
           decoration: InputDecoration(
-            hintText: 'Napíšte poznámku…',
-            errorText: failed ? 'Poznámky sa nepodarilo uložiť.' : null,
+            hintText: context.l10n.noteHint,
+            errorText: failed ? context.l10n.noteError : null,
             errorMaxLines: 3,
           ),
         ),
         actions: [
           TextButton(
             onPressed: saving ? null : () => Navigator.pop(context),
-            child: const Text('Zrušiť'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: saving ? null : save,
-            child: const Text('Uložiť'),
+            child: Text(context.l10n.save),
           ),
         ],
       ),

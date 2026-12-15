@@ -1,3 +1,4 @@
+import 'package:vinyl_vault/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
@@ -64,7 +65,12 @@ void main() {
           ChangeNotifierProvider(create: (_) => CollectionProvider(storage)),
           Provider<MusicApiService>.value(value: api),
         ],
-        child: const MaterialApp(home: CollectionScreen()),
+        child: const MaterialApp(
+          locale: Locale('sk'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: CollectionScreen(),
+        ),
       ),
     );
     await tester.tap(find.byTooltip('Pridať album'));

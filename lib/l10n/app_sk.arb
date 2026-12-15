@@ -1,0 +1,120 @@
+{
+  "@@locale": "sk",
+  "favourites": "Obľúbené",
+  "sortError": "Poradie sa nepodarilo uložiť.",
+  "wishlist": "Zoznam želaní",
+  "addAlbum": "Pridať album",
+  "loadError": "Zbierku sa nepodarilo načítať. Uložené údaje zostali nezmenené.",
+  "emptyCollection": "Zbierka je zatiaľ prázdna.",
+  "searchCollection": "Hľadať v zbierke",
+  "clearSearch": "Vymazať vyhľadávanie",
+  "sortAndFilter": "Zoradiť a filtrovať",
+  "clearFilters": "Vymazať filtre",
+  "noAlbums": "Nenašli sa žiadne albumy.",
+  "discoverHint": "Vyhľadajte album alebo interpreta.",
+  "enterSearch": "Zadajte názov albumu alebo interpreta.",
+  "noReleases": "Nenašli sa žiadne vinylové vydania.",
+  "searchFailed": "Vyhľadávanie zlyhalo. Skontrolujte pripojenie.",
+  "chooseEdition": "Vyberte vydanie",
+  "saved": "Uložené",
+  "discover": "Objavovať",
+  "addManually": "Pridať ručne",
+  "searchHint": "Album alebo interpret",
+  "search": "Hľadať",
+  "@editions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editions": "Vydania: {count}",
+  "details": "Detail albumu",
+  "releaseError": "Vydanie sa nepodarilo načítať.",
+  "retry": "Skúsiť znova",
+  "saveError": "Zmenu sa nepodarilo uložiť.",
+  "removeTitle": "Odobrať album?",
+  "@removeQuestion": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "removeQuestion": "Album „{title}“ sa odstráni spolu s poznámkami a hodnotením.",
+  "cancel": "Zrušiť",
+  "remove": "Odobrať",
+  "back": "Späť",
+  "editAlbum": "Upraviť album",
+  "unfavourite": "Odobrať z obľúbených",
+  "favourite": "Pridať medzi obľúbené",
+  "missingAlbum": "Album sa nenašiel.",
+  "addOwned": "Pridať do zbierky",
+  "addWanted": "Pridať do zoznamu želaní",
+  "moveOwned": "Presunúť do zbierky",
+  "notes": "Poznámky",
+  "tracks": "Skladby",
+  "removeWanted": "Odobrať zo zoznamu želaní",
+  "removeOwned": "Odobrať zo zbierky",
+  "noTracks": "Zoznam skladieb nie je dostupný.",
+  "@side": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "side": "Strana {label}",
+  "imageError": "Obrázok sa nepodarilo načítať.",
+  "pickCover": "Vybrať obal z galérie",
+  "cancelPick": "Zrušiť výber",
+  "removeCover": "Odstrániť vlastný obal",
+  "albumError": "Album sa nepodarilo uložiť.",
+  "newAlbum": "Nový album",
+  "titleField": "Názov albumu *",
+  "titleRequired": "Zadajte názov albumu.",
+  "artistField": "Interpret *",
+  "artistRequired": "Zadajte interpreta.",
+  "year": "Rok vydania",
+  "yearInvalid": "Zadajte štvorciferný rok.",
+  "recordCount": "Počet platní",
+  "countInvalid": "Zadajte kladné celé číslo.",
+  "genre": "Žáner",
+  "destination": "Uložiť do",
+  "collection": "Zbierka",
+  "save": "Uložiť",
+  "@starRating": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "starRating": "{stars} z 5",
+  "clearRating": "Zrušiť hodnotenie",
+  "emptyWishlist": "Zoznam želaní je prázdny.",
+  "wishlistHint": "Cez tlačidlo + vyhľadajte album, ktorý si chcete kúpiť.",
+  "artist": "Interpret",
+  "title": "Názov",
+  "added": "Dátum pridania",
+  "rating": "Hodnotenie",
+  "sortBy": "Zoradiť podľa",
+  "filters": "Filtre",
+  "onlyFavourites": "Iba obľúbené",
+  "allArtists": "Všetci interpreti",
+  "allGenres": "Všetky žánre",
+  "apply": "Použiť",
+  "albums": "Albumy",
+  "records": "Platne",
+  "artists": "Interpreti",
+  "noteHint": "Napíšte poznámku…",
+  "noteError": "Poznámky sa nepodarilo uložiť.",
+  "settings": "Nastavenia",
+  "language": "Jazyk",
+  "clearLists": "Vymazať zbierku a zoznam želaní",
+  "restoreDemo": "Obnoviť ukážkovú zbierku",
+  "clearWarning": "Odstránia sa všetky albumy z oboch zoznamov vrátane poznámok a hodnotení. Tento krok sa nedá vrátiť.",
+  "restoreWarning": "Ukážkové albumy nahradia zbierku aj zoznam želaní. Prídete o vlastné poznámky a hodnotenia. Tento krok sa nedá vrátiť.",
+  "clear": "Vymazať",
+  "restore": "Obnoviť"
+}

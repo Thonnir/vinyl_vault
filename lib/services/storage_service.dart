@@ -23,6 +23,14 @@ class StorageService {
   Future<bool> saveSort(AlbumSort sort) =>
       prefs.setString('albumSort', sort.name);
 
+  Future<List<Album>> demoAlbums() async {
+    final data = await rootBundle.loadString(
+      'assets/data/demo_collection.json',
+    );
+    final now = DateTime.now();
+    return _decode(data).map((a) => a.copyWith(dateAdded: now)).toList();
+  }
+
   Future<void> seedDemo() async {
     List<Album>? saved;
     try {
@@ -43,13 +51,9 @@ class StorageService {
       if (addGenres) await prefs.setBool(upgraded, true);
       return;
     }
-    final data = await rootBundle.loadString(
-      'assets/data/demo_collection.json',
-    );
-    final demo = _decode(data);
+    final demo = await demoAlbums();
     if (saved == null) {
-      final now = DateTime.now();
-      await save(demo.map((a) => a.copyWith(dateAdded: now)).toList());
+      await save(demo);
       await prefs.setBool(upgraded, true);
       return;
     }

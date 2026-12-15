@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/localization.dart';
 import '../models/track.dart';
 
 class TrackList extends StatefulWidget {
@@ -25,7 +26,7 @@ class _TrackListState extends State<TrackList> {
   @override
   Widget build(BuildContext context) {
     if (widget.tracks.isEmpty) {
-      return const Text('Zoznam skladieb nie je dostupný.');
+      return Text(context.l10n.noTracks);
     }
 
     final discs = widget.tracks.map((t) => t.discNumber).toSet();
@@ -82,7 +83,7 @@ class _TrackListState extends State<TrackList> {
                     ),
                     backgroundColor: side == label ? colours.surface : null,
                   ),
-                  child: Text('Strana $label'),
+                  child: Text(context.l10n.side(label!)),
                 ),
             ],
           ),

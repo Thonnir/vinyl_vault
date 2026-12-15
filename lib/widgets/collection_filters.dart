@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/localization.dart';
 import '../models/album.dart';
 import '../models/collection_view.dart';
 import '../theme/app_theme.dart';
 
-const sortLabels = {
-  AlbumSort.artist: 'Interpret',
-  AlbumSort.title: 'Názov',
-  AlbumSort.year: 'Rok vydania',
-  AlbumSort.added: 'Dátum pridania',
-  AlbumSort.rating: 'Hodnotenie',
+Map<AlbumSort, String> sortLabels(BuildContext context) => {
+  AlbumSort.artist: context.l10n.artist,
+  AlbumSort.title: context.l10n.title,
+  AlbumSort.year: context.l10n.year,
+  AlbumSort.added: context.l10n.added,
+  AlbumSort.rating: context.l10n.rating,
 };
 
 class CollectionFilters extends StatefulWidget {
@@ -74,14 +75,14 @@ class _CollectionFiltersState extends State<CollectionFilters> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Zoradiť podľa',
+              context.l10n.sortBy,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               children: [
-                for (final item in sortLabels.entries)
+                for (final item in sortLabels(context).entries)
                   ChoiceChip(
                     label: Text(item.value),
                     selected: item.key == draft.sort,
@@ -97,25 +98,28 @@ class _CollectionFiltersState extends State<CollectionFilters> {
               ],
             ),
             const SizedBox(height: 16),
-            Text('Filtre', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              context.l10n.filters,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Iba obľúbené'),
+              title: Text(context.l10n.onlyFavourites),
               value: draft.favouritesOnly,
               onChanged: (value) =>
                   setState(() => draft.favouritesOnly = value),
             ),
             dropdown(
-              'Interpret',
-              'Všetci interpreti',
+              context.l10n.artist,
+              context.l10n.allArtists,
               widget.albums.map((a) => a.artist),
               draft.artist,
               (v) => draft.artist = v,
             ),
             const SizedBox(height: 12),
             dropdown(
-              'Žáner',
-              'Všetky žánre',
+              context.l10n.genre,
+              context.l10n.allGenres,
               widget.albums.map((a) => a.genre),
               draft.genre,
               (v) => draft.genre = v,
@@ -123,7 +127,7 @@ class _CollectionFiltersState extends State<CollectionFilters> {
             const SizedBox(height: 20),
             FilledButton(
               onPressed: () => Navigator.pop(context, draft),
-              child: const Text('Použiť'),
+              child: Text(context.l10n.apply),
             ),
           ],
         ),

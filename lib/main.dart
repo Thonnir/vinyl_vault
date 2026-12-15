@@ -7,6 +7,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'l10n/app_localizations.dart';
+import 'providers/language_provider.dart';
 import 'providers/collection_provider.dart';
 import 'screens/collection_screen.dart';
 import 'services/artwork_service.dart';
@@ -36,6 +38,7 @@ class VinylVaultApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => LanguageProvider(prefs)),
         Provider(
           create: (_) => http.Client(),
           dispose: (_, client) => client.close(),
@@ -53,11 +56,16 @@ class VinylVaultApp extends StatelessWidget {
           dispose: (_, api) => api.close(),
         ),
       ],
-      child: MaterialApp(
-        title: 'Vinyl Vault',
-        debugShowCheckedModeBanner: false,
-        theme: appTheme,
-        home: const CollectionScreen(),
+      child: Consumer<LanguageProvider>(
+        builder: (_, language, child) => MaterialApp(
+          locale: language.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          title: 'Vinyl Vault',
+          debugShowCheckedModeBanner: false,
+          theme: appTheme,
+          home: const CollectionScreen(),
+        ),
       ),
     );
   }

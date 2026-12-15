@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/localization.dart';
 import '../models/collection_view.dart';
 import '../providers/collection_provider.dart';
 import '../theme/app_theme.dart';
@@ -8,6 +9,7 @@ import '../widgets/album_grid.dart';
 import '../widgets/collection_filters.dart';
 import '../widgets/collection_stats.dart';
 
+import 'settings_screen.dart';
 import 'wishlist_screen.dart';
 import 'discover_screen.dart';
 
@@ -46,9 +48,8 @@ class _CollectionScreenState extends State<CollectionScreen> {
       }
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Poradie sa nepodarilo uložiť.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.sortError)));
     }
   }
 
@@ -69,7 +70,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
         actions: [
           if (!collection.loadFailed)
             IconButton(
-              tooltip: 'Zoznam želaní',
+              tooltip: context.l10n.wishlist,
               icon: Icon(
                 collection.wanted.isEmpty
                     ? Icons.bookmark_border
@@ -85,12 +86,26 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 );
               },
             ),
+          IconButton(
+            tooltip: context.l10n.settings,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () async {
+              FocusScope.of(context).unfocus();
+              final replaced = await Navigator.push<bool>(
+                context,
+                MaterialPageRoute(builder: (_) => const SettingsScreen()),
+              );
+              if (!mounted || replaced != true) return;
+              search.clear();
+              setState(() => view = CollectionView(sort: view.sort));
+            },
+          ),
         ],
       ),
       floatingActionButton: collection.loadFailed
           ? null
           : FloatingActionButton(
-              tooltip: 'Pridať album',
+              tooltip: context.l10n.addAlbum,
               onPressed: () {
                 FocusScope.of(context).unfocus();
                 Navigator.push(
@@ -107,14 +122,9 @@ class _CollectionScreenState extends State<CollectionScreen> {
           padding: pagePadding.copyWith(bottom: 88),
           children: [
             if (collection.loadFailed)
-              const Text(
-                'Zbierku sa nepodarilo načítať. Uložené údaje zostali nezmenené.',
-              )
+              Text(context.l10n.loadError)
             else if (albums.isEmpty)
-              const Text(
-                'Zbierka je zatiaľ prázdna.',
-                textAlign: TextAlign.center,
-              )
+              Text(context.l10n.emptyCollection, textAlign: TextAlign.center)
             else ...[
               CollectionStats(albums: albums),
               const SizedBox(height: 24),
@@ -125,12 +135,12 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       controller: search,
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
-                        hintText: 'Hľadať v zbierke',
+                        hintText: context.l10n.searchCollection,
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: search.text.isEmpty
                             ? null
                             : IconButton(
-                                tooltip: 'Vymazať vyhľadávanie',
+                                tooltip: context.l10n.clearSearch,
                                 icon: const Icon(Icons.clear),
                                 onPressed: () => setState(search.clear),
                               ),
@@ -139,7 +149,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                   ),
                   const SizedBox(width: 4),
                   IconButton(
-                    tooltip: 'Zoradiť a filtrovať',
+                    tooltip: context.l10n.sortAndFilter,
                     icon: Icon(
                       Icons.tune,
                       color: Theme.of(context).colorScheme.primary,
@@ -157,8 +167,8 @@ class _CollectionScreenState extends State<CollectionScreen> {
                         child: Text(
                           [
                             if (view.sort != AlbumSort.artist)
-                              sortLabels[view.sort],
-                            if (view.favouritesOnly) 'Obľúbené',
+                              sortLabels(context)[view.sort],
+                            if (view.favouritesOnly) context.l10n.favourites,
                             if (view.artist != null) view.artist,
                             if (view.genre != null) view.genre,
                           ].join(' · '),
@@ -166,7 +176,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       ),
                       if (view.filtered)
                         IconButton(
-                          tooltip: 'Vymazať filtre',
+                          tooltip: context.l10n.clearFilters,
                           onPressed: () => setState(
                             () => view = CollectionView(sort: view.sort),
                           ),
@@ -177,10 +187,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 ),
               const SizedBox(height: 20),
               if (visible.isEmpty)
-                const Text(
-                  'Nenašli sa žiadne albumy.',
-                  textAlign: TextAlign.center,
-                )
+                Text(context.l10n.noAlbums, textAlign: TextAlign.center)
               else
                 AlbumGrid(albums: visible),
             ],

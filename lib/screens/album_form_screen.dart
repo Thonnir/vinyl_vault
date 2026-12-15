@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/localization.dart';
 import '../models/album.dart';
 import '../providers/collection_provider.dart';
 import '../theme/app_theme.dart';
@@ -49,9 +50,8 @@ class _AlbumFormScreenState extends State<AlbumFormScreen> {
       if (mounted) setState(() => picked = bytes);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Obrázok sa nepodarilo načítať.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.imageError)));
     }
   }
 
@@ -79,7 +79,7 @@ class _AlbumFormScreenState extends State<AlbumFormScreen> {
             children: [
               TextButton.icon(
                 icon: const Icon(Icons.photo_library_outlined),
-                label: const Text('Vybrať obal z galérie'),
+                label: Text(context.l10n.pickCover),
                 onPressed: saving ? null : pickCover,
               ),
               if (picked != null ||
@@ -92,7 +92,9 @@ class _AlbumFormScreenState extends State<AlbumFormScreen> {
                           picked = null;
                         }),
                   child: Text(
-                    picked != null ? 'Zrušiť výber' : 'Odstrániť vlastný obal',
+                    picked != null
+                        ? context.l10n.cancelPick
+                        : context.l10n.removeCover,
                   ),
                 ),
             ],
@@ -142,9 +144,8 @@ class _AlbumFormScreenState extends State<AlbumFormScreen> {
       }
       if (!mounted) return;
       setState(() => saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Album sa nepodarilo uložiť.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.albumError)));
     }
   }
 
@@ -153,7 +154,9 @@ class _AlbumFormScreenState extends State<AlbumFormScreen> {
     final album = widget.album;
     return Scaffold(
       appBar: AppBar(
-        title: Text(album == null ? 'Nový album' : 'Upraviť album'),
+        title: Text(
+          album == null ? context.l10n.newAlbum : context.l10n.editAlbum,
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -170,43 +173,42 @@ class _AlbumFormScreenState extends State<AlbumFormScreen> {
                     coverPicker(album),
                     TextFormField(
                       initialValue: album?.title,
-                      decoration: const InputDecoration(
-                        labelText: 'Názov albumu *',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.titleField,
                       ),
                       textInputAction: TextInputAction.next,
                       validator: (v) =>
-                          v!.trim().isEmpty ? 'Zadajte názov albumu.' : null,
+                          v!.trim().isEmpty ? context.l10n.titleRequired : null,
                       onSaved: (v) => title = v!.trim(),
                     ),
                     TextFormField(
                       initialValue: album?.artist,
-                      decoration: const InputDecoration(
-                        labelText: 'Interpret *',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.artistField,
                       ),
                       textInputAction: TextInputAction.next,
-                      validator: (v) =>
-                          v!.trim().isEmpty ? 'Zadajte interpreta.' : null,
+                      validator: (v) => v!.trim().isEmpty
+                          ? context.l10n.artistRequired
+                          : null,
                       onSaved: (v) => artist = v!.trim(),
                     ),
                     TextFormField(
                       initialValue: album?.releaseYear?.toString(),
-                      decoration: const InputDecoration(
-                        labelText: 'Rok vydania',
-                      ),
+                      decoration: InputDecoration(labelText: context.l10n.year),
                       keyboardType: TextInputType.number,
                       textInputAction: TextInputAction.next,
                       validator: (v) {
                         if (v!.trim().isEmpty) return null;
                         return RegExp(r'^[1-9][0-9]{3}$').hasMatch(v.trim())
                             ? null
-                            : 'Zadajte štvorciferný rok.';
+                            : context.l10n.yearInvalid;
                       },
                       onSaved: (v) => year = int.tryParse(v!.trim()),
                     ),
                     TextFormField(
                       initialValue: album?.vinylCount?.toString(),
-                      decoration: const InputDecoration(
-                        labelText: 'Počet platní',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.recordCount,
                       ),
                       keyboardType: TextInputType.number,
                       textInputAction: TextInputAction.next,
@@ -214,7 +216,7 @@ class _AlbumFormScreenState extends State<AlbumFormScreen> {
                         if (v!.trim().isEmpty) return null;
                         final number = int.tryParse(v.trim(), radix: 10);
                         return number == null || number < 1
-                            ? 'Zadajte kladné celé číslo.'
+                            ? context.l10n.countInvalid
                             : null;
                       },
                       onSaved: (v) =>
@@ -222,30 +224,32 @@ class _AlbumFormScreenState extends State<AlbumFormScreen> {
                     ),
                     TextFormField(
                       initialValue: album?.genre,
-                      decoration: const InputDecoration(labelText: 'Žáner'),
+                      decoration: InputDecoration(
+                        labelText: context.l10n.genre,
+                      ),
                       onSaved: (v) => genre = v!.trim(),
                     ),
                     if (album == null)
                       DropdownButtonFormField<AlbumStatus>(
-                        decoration: const InputDecoration(
-                          labelText: 'Uložiť do',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.destination,
                         ),
                         initialValue: destination,
-                        items: const [
+                        items: [
                           DropdownMenuItem(
                             value: AlbumStatus.owned,
-                            child: Text('Zbierka'),
+                            child: Text(context.l10n.collection),
                           ),
                           DropdownMenuItem(
                             value: AlbumStatus.wanted,
-                            child: Text('Zoznam želaní'),
+                            child: Text(context.l10n.wishlist),
                           ),
                         ],
                         onChanged: (value) => destination = value!,
                       ),
                     FilledButton(
                       onPressed: saving ? null : save,
-                      child: const Text('Uložiť'),
+                      child: Text(context.l10n.save),
                     ),
                   ],
                 ),

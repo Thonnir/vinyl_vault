@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/localization.dart';
 import '../models/album.dart';
 import '../providers/collection_provider.dart';
 import '../theme/app_theme.dart';
@@ -15,15 +16,15 @@ class WishlistScreen extends StatelessWidget {
     final wanted = context.watch<CollectionProvider>().wanted;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Zoznam želaní'),
+        title: Text(context.l10n.wishlist),
         leading: IconButton(
-          tooltip: 'Späť',
+          tooltip: context.l10n.back,
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: 'Pridať album',
+        tooltip: context.l10n.addAlbum,
         onPressed: () => Navigator.push(
           context,
           MaterialPageRoute<void>(
@@ -46,15 +47,12 @@ class WishlistScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Zoznam želaní je prázdny.',
+                context.l10n.emptyWishlist,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Cez tlačidlo + vyhľadajte album, ktorý si chcete kúpiť.',
-                textAlign: TextAlign.center,
-              ),
+              Text(context.l10n.wishlistHint, textAlign: TextAlign.center),
             ] else
               AlbumGrid(albums: wanted),
           ],

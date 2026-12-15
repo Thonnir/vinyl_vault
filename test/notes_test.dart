@@ -1,3 +1,4 @@
+import 'package:vinyl_vault/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -22,7 +23,12 @@ void main() {
       await tester.pumpWidget(
         ChangeNotifierProvider.value(
           value: collection,
-          child: const MaterialApp(home: AlbumDetailScreen(albumId: '1')),
+          child: const MaterialApp(
+            locale: Locale('sk'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: AlbumDetailScreen(albumId: '1'),
+          ),
         ),
       );
 
@@ -58,6 +64,9 @@ void main() {
     bool storageUnavailable = true;
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('sk'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () => showDialog<void>(

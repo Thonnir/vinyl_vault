@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/localization.dart';
 class RatingStars extends StatelessWidget {
   final int? rating;
   final ValueChanged<int?> onChanged;
@@ -14,7 +15,7 @@ class RatingStars extends StatelessWidget {
       children: [
         for (int i = 1; i <= 5; i++)
           IconButton(
-            tooltip: '$i z 5',
+            tooltip: context.l10n.starRating(i),
             iconSize: 30,
             color: colours.primary,
             icon: Icon(i <= (rating ?? 0) ? Icons.star : Icons.star_border),
@@ -22,7 +23,7 @@ class RatingStars extends StatelessWidget {
           ),
         if (rating != null)
           IconButton(
-            tooltip: 'Zrušiť hodnotenie',
+            tooltip: context.l10n.clearRating,
             color: colours.onSurfaceVariant,
             icon: const Icon(Icons.clear),
             onPressed: () => onChanged(null),

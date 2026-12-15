@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/localization.dart';
 import '../models/album.dart';
 import '../models/music_release.dart';
 import '../providers/collection_provider.dart';
@@ -23,7 +24,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   List<List<MusicRelease>> groups = [];
   bool loading = false;
   bool failed = false;
-  String? message = 'Vyhľadajte album alebo interpreta.';
+  String? message;
 
   @override
   void dispose() {
@@ -38,7 +39,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       setState(() {
         groups = [];
         failed = false;
-        message = 'Zadajte názov albumu alebo interpreta.';
+        message = context.l10n.enterSearch;
       });
       return;
     }
@@ -58,10 +59,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         (albums[release.groupId] ??= []).add(release);
       }
       groups = albums.values.toList();
-      if (groups.isEmpty) message = 'Nenašli sa žiadne vinylové vydania.';
+      if (groups.isEmpty) message = context.l10n.noReleases;
     } catch (_) {
+      if (!mounted) return;
       failed = true;
-      message = 'Vyhľadávanie zlyhalo. Skontrolujte pripojenie.';
+      message = context.l10n.searchFailed;
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -93,7 +95,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   Padding(
                     padding: pagePadding,
                     child: Text(
-                      'Vyberte vydanie',
+                      context.l10n.chooseEdition,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
@@ -104,9 +106,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           ? Text(editionInfo(item))
                           : null,
                       trailing: collection.findById(item.album.id) != null
-                          ? const Icon(
+                          ? Icon(
                               Icons.check_circle,
-                              semanticLabel: 'Uložené',
+                              semanticLabel: context.l10n.saved,
                             )
                           : const Icon(Icons.chevron_right),
                       onTap: () => Navigator.pop(context, item),
@@ -132,11 +134,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     final collection = context.watch<CollectionProvider>();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Objavovať'),
+        title: Text(context.l10n.discover),
         actions: [
           TextButton.icon(
             icon: const Icon(Icons.add),
-            label: const Text('Pridať ručne'),
+            label: Text(context.l10n.addManually),
             onPressed: () async {
               FocusScope.of(context).unfocus();
               final id = await Navigator.push(
@@ -168,9 +170,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => search(),
                 decoration: InputDecoration(
-                  hintText: 'Album alebo interpret',
+                  hintText: context.l10n.searchHint,
                   suffixIcon: IconButton(
-                    tooltip: 'Hľadať',
+                    tooltip: context.l10n.search,
                     onPressed: loading ? null : search,
                     icon: const Icon(Icons.search),
                   ),
@@ -180,9 +182,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             Expanded(
               child: loading
                   ? const Center(child: CircularProgressIndicator())
-                  : message != null
+                  : groups.isEmpty
                   ? _SearchMessage(
-                      message: message!,
+                      message: message ?? context.l10n.discoverHint,
                       retry: failed ? search : null,
                     )
                   : ListView.builder(
@@ -215,14 +217,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               else ...[
                                 if (album.releaseYear != null)
                                   album.releaseYear,
-                                'Vydania: ${releases.length}',
+                                context.l10n.editions(releases.length),
                               ],
                             ].join(' · '),
                           ),
                           trailing: saved
-                              ? const Icon(
+                              ? Icon(
                                   Icons.check_circle,
-                                  semanticLabel: 'Uložené',
+                                  semanticLabel: context.l10n.saved,
                                 )
                               : const Icon(Icons.chevron_right),
                           onTap: () => openAlbum(releases),
@@ -257,11 +259,11 @@ class _ReleasePreviewState extends State<_ReleasePreview> {
           return AlbumDetailScreen(albumId: widget.id, preview: snapshot.data);
         }
         return Scaffold(
-          appBar: AppBar(title: const Text('Detail albumu')),
+          appBar: AppBar(title: Text(context.l10n.details)),
           body: Center(
             child: snapshot.hasError
                 ? _SearchMessage(
-                    message: 'Vydanie sa nepodarilo načítať.',
+                    message: context.l10n.releaseError,
                     retry: () => setState(() {
                       lookup = context.read<MusicApiService>().lookup(
                         widget.id,
@@ -295,7 +297,7 @@ class _SearchMessage extends StatelessWidget {
               FilledButton.icon(
                 onPressed: retry,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Skúsiť znova'),
+                label: Text(context.l10n.retry),
               ),
             ],
           ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/localization.dart';
 import '../models/album.dart';
 import 'album_artwork.dart';
 
@@ -40,7 +41,7 @@ class AlbumCard extends StatelessWidget {
                   Icons.favorite,
                   size: 16,
                   color: theme.colorScheme.primary,
-                  semanticLabel: 'Obľúbené',
+                  semanticLabel: context.l10n.favourites,
                 ),
             ],
           ),

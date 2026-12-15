@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/localization.dart';
 import '../models/album.dart';
 import '../providers/collection_provider.dart';
 import '../theme/app_theme.dart';
@@ -22,9 +23,8 @@ class AlbumDetailScreen extends StatelessWidget {
       await change;
     } catch (_) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Zmenu sa nepodarilo uložiť.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.saveError)));
     }
   }
 
@@ -32,18 +32,16 @@ class AlbumDetailScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Odobrať album?'),
-        content: Text(
-          'Album „${album.title}“ sa odstráni spolu s poznámkami a hodnotením.',
-        ),
+        title: Text(context.l10n.removeTitle),
+        content: Text(context.l10n.removeQuestion(album.title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Zrušiť'),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Odobrať'),
+            child: Text(context.l10n.remove),
           ),
         ],
       ),
@@ -66,15 +64,15 @@ class AlbumDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Späť',
+          tooltip: context.l10n.back,
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text('Detail albumu'),
+        title: Text(context.l10n.details),
         actions: [
           if (album != null && album.status != null)
             IconButton(
-              tooltip: 'Upraviť album',
+              tooltip: context.l10n.editAlbum,
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => Navigator.push(
                 context,
@@ -86,8 +84,8 @@ class AlbumDetailScreen extends StatelessWidget {
           if (album != null && album.status == AlbumStatus.owned)
             IconButton(
               tooltip: album.isFavourite
-                  ? 'Odobrať z obľúbených'
-                  : 'Pridať medzi obľúbené',
+                  ? context.l10n.unfavourite
+                  : context.l10n.favourite,
               icon: Icon(
                 album.isFavourite ? Icons.favorite : Icons.favorite_border,
               ),
@@ -98,7 +96,7 @@ class AlbumDetailScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: album == null
-            ? const Center(child: Text('Album sa nenašiel.'))
+            ? Center(child: Text(context.l10n.missingAlbum))
             : SingleChildScrollView(
                 padding: pagePadding,
                 child: Center(
@@ -154,7 +152,7 @@ class AlbumDetailScreen extends StatelessWidget {
                         if (album.status == null) ...[
                           FilledButton.icon(
                             icon: const Icon(Icons.add),
-                            label: const Text('Pridať do zbierky'),
+                            label: Text(context.l10n.addOwned),
                             onPressed: () => save(
                               context,
                               collection.add(album, AlbumStatus.owned),
@@ -162,8 +160,8 @@ class AlbumDetailScreen extends StatelessWidget {
                           ),
                           TextButton.icon(
                             icon: const Icon(Icons.bookmark_add_outlined),
-                            label: const Text(
-                              'Pridať do zoznamu želaní',
+                            label: Text(
+                              context.l10n.addWanted,
                               textAlign: TextAlign.center,
                             ),
                             onPressed: () => save(
@@ -177,7 +175,7 @@ class AlbumDetailScreen extends StatelessWidget {
                               padding: const EdgeInsets.only(bottom: 12),
                               child: FilledButton.icon(
                                 icon: const Icon(Icons.album_outlined),
-                                label: const Text('Presunúť do zbierky'),
+                                label: Text(context.l10n.moveOwned),
                                 onPressed: () => save(
                                   context,
                                   collection.moveToCollection(albumId),
@@ -189,7 +187,7 @@ class AlbumDetailScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             tileColor: theme.colorScheme.surface,
-                            title: const Text('Poznámky'),
+                            title: Text(context.l10n.notes),
                             subtitle: album.notes.isEmpty
                                 ? null
                                 : Text(album.notes),
@@ -211,7 +209,7 @@ class AlbumDetailScreen extends StatelessWidget {
                         Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            'Skladby',
+                            context.l10n.tracks,
                             style: theme.textTheme.titleLarge,
                           ),
                         ),
@@ -228,8 +226,8 @@ class AlbumDetailScreen extends StatelessWidget {
                               onPressed: () => confirmRemoval(context, album),
                               label: Text(
                                 album.status == AlbumStatus.wanted
-                                    ? 'Odobrať zo zoznamu želaní'
-                                    : 'Odobrať zo zbierky',
+                                    ? context.l10n.removeWanted
+                                    : context.l10n.removeOwned,
                               ),
                             ),
                           ),
