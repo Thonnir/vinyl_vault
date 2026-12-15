@@ -35,6 +35,36 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets(
+    'hide search keyboard before wishlist opens and keep the query on return',
+    (tester) async {
+      await openApp(
+        tester,
+        Album(
+          id: 'sun',
+          title: 'Sun',
+          artist: 'Trio',
+          status: AlbumStatus.wanted,
+        ),
+      );
+      final field = find.byType(TextField);
+      await tester.enterText(field, 'moon');
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.tap(find.byTooltip('Zoznam želaní'));
+      expect(tester.testTextInput.isVisible, isFalse);
+      await tester.pumpAndSettle();
+      expect(find.text('Sun'), findsOneWidget);
+      expect(tester.testTextInput.hasAnyClients, isFalse);
+      await choose(tester, find.byTooltip('Späť'));
+      expect(tester.widget<TextField>(field).controller!.text, 'moon');
+      expect(tester.testTextInput.isVisible, isFalse);
+      await tester.tap(field);
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isTrue);
+    },
+  );
+
   testWidgets('dismiss quick actions from the cover or outside the panel', (
     tester,
   ) async {

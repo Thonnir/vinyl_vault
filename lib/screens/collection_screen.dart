@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/localization.dart';
@@ -80,7 +81,9 @@ class _CollectionScreenState extends State<CollectionScreen> {
                     : Icons.bookmark,
               ),
               onPressed: () {
-                FocusScope.of(context).unfocus();
+                //hide the keyboard before the wishlist transition starts
+                FocusManager.instance.primaryFocus?.unfocus();
+                SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
                 Navigator.push(
                   context,
                   MaterialPageRoute<void>(
