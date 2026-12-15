@@ -12,9 +12,13 @@ class CollectionStats extends StatelessWidget {
     final artists = albums.map((a) => a.artist.trim().toLowerCase()).toSet();
     final known = albums.every((a) => a.vinylCount != null);
     final records = albums.fold(0, (sum, a) => sum + (a.vinylCount ?? 0));
+    //show the known total even if one album is missing its count
+    final total = known
+        ? records.toString()
+        : (records == 0 ? '—' : '$records+');
     final stats = {
       context.l10n.albums: albums.length.toString(),
-      context.l10n.records: known ? records.toString() : '—',
+      context.l10n.records: total,
       context.l10n.artists: artists.length.toString(),
       context.l10n.favourites: albums
           .where((a) => a.isFavourite)

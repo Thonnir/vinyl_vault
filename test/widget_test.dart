@@ -27,6 +27,20 @@ void main() {
     expect(find.text('—'), findsOneWidget);
   });
 
+  testWidgets('shows a lower bound when one record count is missing', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'albums':
+          '[{"id":"1","title":"Moon","artist":"Band","status":"owned","vinylCount":2},'
+          '{"id":"2","title":"Sun","artist":"Band","status":"owned"}]',
+    });
+    await tester.pumpWidget(
+      VinylVaultApp(prefs: await SharedPreferences.getInstance()),
+    );
+    expect(find.text('2+'), findsOneWidget);
+  });
+
   testWidgets('demo albums appear once and never replace an empty saved list', (
     tester,
   ) async {
