@@ -235,6 +235,7 @@ class _AlbumFormScreenState extends State<AlbumFormScreen> {
                     ),
                     if (album == null)
                       DropdownButtonFormField<AlbumStatus>(
+                        isExpanded: true,
                         decoration: InputDecoration(
                           labelText: context.l10n.destination,
                         ),
@@ -246,7 +247,10 @@ class _AlbumFormScreenState extends State<AlbumFormScreen> {
                           ),
                           DropdownMenuItem(
                             value: AlbumStatus.wanted,
-                            child: Text(context.l10n.wishlist),
+                            child: Text(
+                              context.l10n.wishlist,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ],
                         onChanged: (value) => destination = value!,

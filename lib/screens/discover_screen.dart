@@ -160,78 +160,81 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         ],
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: pagePadding,
-              child: TextField(
-                controller: input,
-                readOnly: loading,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (_) => search(),
-                decoration: InputDecoration(
-                  hintText: context.l10n.searchHint,
-                  suffixIcon: IconButton(
-                    tooltip: context.l10n.search,
-                    onPressed: loading ? null : search,
-                    icon: const Icon(Icons.search),
+        child: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: pagePadding,
+                child: TextField(
+                  controller: input,
+                  readOnly: loading,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => search(),
+                  decoration: InputDecoration(
+                    hintText: context.l10n.searchHint,
+                    suffixIcon: IconButton(
+                      tooltip: context.l10n.search,
+                      onPressed: loading ? null : search,
+                      icon: const Icon(Icons.search),
+                    ),
                   ),
                 ),
               ),
             ),
-            Expanded(
-              child: loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : groups.isEmpty
-                  ? _SearchMessage(
-                      message: message ?? context.l10n.discoverHint,
-                      retry: failed ? search : null,
-                    )
-                  : ListView.builder(
-                      itemCount: groups.length,
-                      itemBuilder: (context, index) {
-                        final releases = groups[index];
-                        final album = releases.first.album;
-                        final saved = releases.any(
-                          (item) => collection.findById(item.album.id) != null,
-                        );
-                        return ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 6,
-                          ),
-                          leading: SizedBox.square(
-                            dimension: 54,
-                            child: AlbumArtwork(
-                              title: album.title,
-                              url:
-                                  'https://coverartarchive.org/release/${album.id}/front-250',
-                            ),
-                          ),
-                          title: Text(album.title),
-                          subtitle: Text(
-                            [
-                              album.artist,
-                              if (releases.length == 1)
-                                editionLabel(releases.first)
-                              else ...[
-                                if (album.releaseYear != null)
-                                  album.releaseYear,
-                                context.l10n.editions(releases.length),
-                              ],
-                            ].join(' · '),
-                          ),
-                          trailing: saved
-                              ? Icon(
-                                  Icons.check_circle,
-                                  semanticLabel: context.l10n.saved,
-                                )
-                              : const Icon(Icons.chevron_right),
-                          onTap: () => openAlbum(releases),
-                        );
-                      },
+            if (loading || groups.isEmpty)
+              SliverFillRemaining(
+                child: loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _SearchMessage(
+                        message: message ?? context.l10n.discoverHint,
+                        retry: failed ? search : null,
+                      ),
+              )
+            else
+              SliverList.builder(
+                itemCount: groups.length,
+                itemBuilder: (context, index) {
+                  final releases = groups[index];
+                  final album = releases.first.album;
+                  final saved = releases.any(
+                    (item) => collection.findById(item.album.id) != null,
+                  );
+                  return ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
                     ),
-            ),
+                    leading: SizedBox.square(
+                      dimension: 54,
+                      child: AlbumArtwork(
+                        title: album.title,
+                        url:
+                            'https://coverartarchive.org/release/${album.id}/front-250',
+                      ),
+                    ),
+                    title: Text(album.title),
+                    subtitle: Text(
+                      [
+                        album.artist,
+                        if (releases.length == 1)
+                          editionLabel(releases.first)
+                        else ...[
+                          if (album.releaseYear != null) album.releaseYear,
+                          context.l10n.editions(releases.length),
+                        ],
+                      ].join(' · '),
+                    ),
+                    trailing: saved
+                        ? Icon(
+                            Icons.check_circle,
+                            semanticLabel: context.l10n.saved,
+                          )
+                        : const Icon(Icons.chevron_right),
+                    onTap: () => openAlbum(releases),
+                  );
+                },
+              ),
           ],
         ),
       ),
