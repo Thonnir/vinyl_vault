@@ -79,6 +79,10 @@ void main() {
     await collection.add(other, AlbumStatus.wanted);
     await collection.remove('1');
     expect(await file.exists(), isTrue);
+    await collection.moveToCollection('2');
+    expect(collection.owned.single.artworkUrl, url);
+    expect(await collection.coverFor(url), same(file));
+    expect(await file.exists(), isTrue);
     await collection.remove('2');
     expect(await file.exists(), isFalse);
     await collection.add(other, AlbumStatus.owned);

@@ -1,14 +1,12 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/collection_provider.dart';
 import '../theme/app_theme.dart';
-import '../widgets/album_card.dart';
+import '../widgets/album_grid.dart';
 import '../widgets/collection_stats.dart';
 
-import 'album_detail_screen.dart';
+import 'wishlist_screen.dart';
 import 'discover_screen.dart';
 
 class CollectionScreen extends StatefulWidget {
@@ -38,7 +36,29 @@ class _CollectionScreenState extends State<CollectionScreen> {
           album.title.toLowerCase().contains(query),
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('Vinyl Vault')),
+      appBar: AppBar(
+        title: const Text('Vinyl Vault'),
+        actions: [
+          if (!collection.loadFailed)
+            IconButton(
+              tooltip: 'Zoznam želaní',
+              icon: Icon(
+                collection.wanted.isEmpty
+                    ? Icons.bookmark_border
+                    : Icons.bookmark,
+              ),
+              onPressed: () {
+                FocusScope.of(context).unfocus();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const WishlistScreen(),
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
       floatingActionButton: collection.loadFailed
           ? null
           : FloatingActionButton(
@@ -92,38 +112,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                   textAlign: TextAlign.center,
                 )
               else
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    //leave space between the covers when calculating their width
-                    const gap = 16.0;
-                    final columns = max(2, (constraints.maxWidth + gap) ~/ 184);
-                    final width =
-                        (constraints.maxWidth - gap * (columns - 1)) / columns;
-                    return Wrap(
-                      spacing: gap,
-                      runSpacing: 20,
-                      children: [
-                        for (final album in visible)
-                          SizedBox(
-                            width: width,
-                            child: AlbumCard(
-                              album: album,
-                              onTap: () {
-                                FocusScope.of(context).unfocus();
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        AlbumDetailScreen(albumId: album.id),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                      ],
-                    );
-                  },
-                ),
+                AlbumGrid(albums: visible),
             ],
           ],
         ),

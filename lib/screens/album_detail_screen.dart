@@ -26,6 +26,35 @@ class AlbumDetailScreen extends StatelessWidget {
     }
   }
 
+  Future<void> confirmRemoval(BuildContext context, Album album) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Odobrať album?'),
+        content: Text(
+          'Album „${album.title}“ sa odstráni spolu s poznámkami a hodnotením.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Zrušiť'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Odobrať'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await save(context, context.read<CollectionProvider>().remove(albumId));
+    if (context.mounted &&
+        ModalRoute.of(context)?.isCurrent == true &&
+        context.read<CollectionProvider>().findById(albumId) == null) {
+      Navigator.pop(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     //read the latest saved album when the collection changes
@@ -109,7 +138,7 @@ class AlbumDetailScreen extends StatelessWidget {
                             ),
                           ),
                         const SizedBox(height: 8),
-                        if (album.status == null)
+                        if (album.status == null) ...[
                           FilledButton.icon(
                             icon: const Icon(Icons.add),
                             label: const Text('Pridať do zbierky'),
@@ -117,8 +146,31 @@ class AlbumDetailScreen extends StatelessWidget {
                               context,
                               collection.add(album, AlbumStatus.owned),
                             ),
-                          )
-                        else
+                          ),
+                          TextButton.icon(
+                            icon: const Icon(Icons.bookmark_add_outlined),
+                            label: const Text(
+                              'Pridať do zoznamu želaní',
+                              textAlign: TextAlign.center,
+                            ),
+                            onPressed: () => save(
+                              context,
+                              collection.add(album, AlbumStatus.wanted),
+                            ),
+                          ),
+                        ] else ...[
+                          if (album.status == AlbumStatus.wanted)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: FilledButton.icon(
+                                icon: const Icon(Icons.album_outlined),
+                                label: const Text('Presunúť do zbierky'),
+                                onPressed: () => save(
+                                  context,
+                                  collection.moveToCollection(albumId),
+                                ),
+                              ),
+                            ),
                           ListTile(
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -141,6 +193,7 @@ class AlbumDetailScreen extends StatelessWidget {
                               ),
                             ),
                           ),
+                        ],
                         const SizedBox(height: 28),
                         Align(
                           alignment: Alignment.centerLeft,
@@ -151,6 +204,19 @@ class AlbumDetailScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         TrackList(tracks: album.tracks),
+                        if (album.status != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 24),
+                            child: TextButton.icon(
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: () => confirmRemoval(context, album),
+                              label: Text(
+                                album.status == AlbumStatus.wanted
+                                    ? 'Odobrať zo zoznamu želaní'
+                                    : 'Odobrať zo zbierky',
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),

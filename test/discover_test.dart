@@ -133,4 +133,57 @@ void main() {
       expect(storage.load(), isNull);
     },
   );
+
+  testWidgets(
+    'a wanted release moves to the collection with its notes and tracks',
+    (tester) async {
+      await start(tester);
+      await submit(tester, 'Sun');
+      await tap(tester, 'Sun');
+      await tap(tester, '2000 · GB · 2 LP');
+      await tap(tester, 'Pridať do zoznamu želaní');
+      expect(storage.load()!.single.status, AlbumStatus.wanted);
+      await tap(tester, 'Poznámky');
+      await tester.enterText(find.byType(TextField), 'Gift');
+      await tap(tester, 'Uložiť');
+      for (var i = 0; i < 2; i++) {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Zbierka je zatiaľ prázdna.'), findsOneWidget);
+      await tester.tap(find.byTooltip('Zoznam želaní'));
+      await tester.pumpAndSettle();
+      await tap(tester, 'Sun');
+      await tap(tester, 'Presunúť do zbierky');
+      final saved = storage.load()!.single;
+      expect(saved.status, AlbumStatus.owned);
+      expect(saved.notes, 'Gift');
+      expect(saved.tracks.single.title, 'Light');
+      expect(api.lookups, 1);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Zoznam želaní je prázdny.'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Sun'), findsOneWidget);
+    },
+  );
+
+  testWidgets('removing a wanted release requires confirmation', (
+    tester,
+  ) async {
+    await start(tester);
+    await submit(tester, 'Sun');
+    await tap(tester, 'Sun');
+    await tap(tester, '2000 · GB · 1 LP');
+    await tap(tester, 'Pridať do zoznamu želaní');
+    await tap(tester, 'Odobrať zo zoznamu želaní');
+    await tap(tester, 'Zrušiť');
+    expect(storage.load()!.single.id, 'lp1');
+    await tap(tester, 'Odobrať zo zoznamu želaní');
+    await tap(tester, 'Odobrať');
+    expect(storage.load(), isEmpty);
+    expect(find.text('Objavovať'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsNothing);
+  });
 }
