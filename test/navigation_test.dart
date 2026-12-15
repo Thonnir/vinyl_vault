@@ -40,7 +40,16 @@ void main() {
     );
     await tester.enterText(find.byType(TextField), 'sun');
     await tester.pump();
-    await tester.tap(find.byType(AlbumCard));
+    final card = find.byType(AlbumCard);
+    final ink = tester.widget<InkWell>(
+      find.descendant(of: card, matching: find.byType(InkWell)).first,
+    );
+    expect(ink.splashFactory, NoSplash.splashFactory);
+    expect(ink.highlightColor, Colors.transparent);
+    await tester.tap(card);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(Hero, skipOffstage: false), findsAtLeastNWidgets(2));
     await tester.pumpAndSettle();
     expect(find.text('Detail albumu'), findsOneWidget);
     expect(find.text('Sun'), findsOneWidget);

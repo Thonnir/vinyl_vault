@@ -15,6 +15,9 @@ class AlbumCard extends StatelessWidget {
     final theme = Theme.of(context);
     return InkWell(
       onTap: onTap,
+      //keep the grid clear while the cover moves to the detail screen
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
       borderRadius: BorderRadius.circular(10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
