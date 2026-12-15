@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../models/album.dart';
 import '../models/collection_view.dart';
 import '../services/artwork_service.dart';
+import '../services/backup_service.dart';
 import '../services/storage_service.dart';
 
 class CollectionProvider extends ChangeNotifier {
@@ -79,6 +80,20 @@ class CollectionProvider extends ChangeNotifier {
       if (file != null) await artwork!.remove(url);
     }
   }
+
+  Future<Uint8List> exportBackup() =>
+      _queue(() => CollectionBackup.export(_albums, artwork));
+
+  Future<void> restoreBackup(CollectionBackup backup) => _queue(() async {
+    if (_loadFailed) throw StateError('Unreadable collection');
+    for (final entry in backup.covers.entries) {
+      final current = await _covers[entry.key];
+      if (current != null && await current.exists()) continue;
+      await artwork!.storeCover(entry.key, entry.value);
+      _covers.remove(entry.key);
+    }
+    await _save(backup.albums);
+  });
 
   Future<void> clearLists() => _queue(() => _save([]));
 

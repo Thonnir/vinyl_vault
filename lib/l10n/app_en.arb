@@ -88,5 +88,12 @@
   "clearWarning": "All albums, notes and ratings in both lists will be deleted. This cannot be undone.",
   "restoreWarning": "Demo albums will replace both lists. Your notes and ratings will be lost. This cannot be undone.",
   "clear": "Clear",
-  "restore": "Restore"
+  "restore": "Restore",
+  "exportBackup": "Save JSON backup",
+  "importBackup": "Restore from JSON backup",
+  "backupInfo": "The backup includes both lists, notes and saved covers. Keep it private.",
+  "backupSaved": "Backup saved.",
+  "backupError": "Could not create the backup. Check your covers and free space.",
+  "invalidBackup": "Could not read the backup. Check the JSON file.",
+  "replaceLists": "Collection: {owned} • Wishlist: {wanted}\n\nThis backup will replace both lists, including notes and ratings. This cannot be undone."
 }

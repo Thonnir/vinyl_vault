@@ -287,4 +287,30 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get restore => 'Obnoviť';
+
+  @override
+  String get exportBackup => 'Uložiť zálohu JSON';
+
+  @override
+  String get importBackup => 'Obnoviť zo zálohy JSON';
+
+  @override
+  String get backupInfo =>
+      'Záloha obsahuje oba zoznamy, poznámky aj uložené obaly. Uchovajte ju v súkromí.';
+
+  @override
+  String get backupSaved => 'Záloha bola uložená.';
+
+  @override
+  String get backupError =>
+      'Zálohu sa nepodarilo vytvoriť. Skontrolujte obaly a voľné miesto.';
+
+  @override
+  String get invalidBackup =>
+      'Zálohu sa nepodarilo načítať. Skontrolujte súbor JSON.';
+
+  @override
+  String replaceLists(int owned, int wanted) {
+    return 'Zbierka: $owned • Zoznam želaní: $wanted\n\nZáloha nahradí oba zoznamy vrátane poznámok a hodnotení. Tento krok sa nedá vrátiť.';
+  }
 }

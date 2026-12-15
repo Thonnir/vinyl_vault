@@ -17,12 +17,32 @@ class ArtworkService {
   Future<String> importCover(Uint8List bytes) async {
     if (!await _valid(bytes)) throw const FormatException('Invalid cover');
     final name = 'gallery-${sha256.convert(bytes)}.cover';
+    await storeCover(name, bytes);
+    return name;
+  }
+
+  Future<Uint8List?> cachedBytes(String key) async {
+    final file = _file(key);
+    if (!await file.exists()) return null;
+    final bytes = await file.readAsBytes();
+    return await _valid(bytes) ? bytes : null;
+  }
+
+  Future<bool> validBackupCover(String key, Uint8List bytes) async {
+    //gallery filenames come from the image itself
+    if (!key.startsWith('https://') &&
+        key != 'gallery-${sha256.convert(bytes)}.cover') {
+      return false;
+    }
+    return _valid(bytes);
+  }
+
+  Future<void> storeCover(String name, Uint8List bytes) async {
     await folder.create(recursive: true);
     final file = _file(name);
     final temp = File('${file.path}.part');
     await temp.writeAsBytes(bytes);
     await temp.rename(file.path);
-    return name;
   }
 
   File _file(String url) {

@@ -116,5 +116,22 @@
   "clearWarning": "Odstránia sa všetky albumy z oboch zoznamov vrátane poznámok a hodnotení. Tento krok sa nedá vrátiť.",
   "restoreWarning": "Ukážkové albumy nahradia zbierku aj zoznam želaní. Prídete o vlastné poznámky a hodnotenia. Tento krok sa nedá vrátiť.",
   "clear": "Vymazať",
-  "restore": "Obnoviť"
+  "restore": "Obnoviť",
+  "exportBackup": "Uložiť zálohu JSON",
+  "importBackup": "Obnoviť zo zálohy JSON",
+  "backupInfo": "Záloha obsahuje oba zoznamy, poznámky aj uložené obaly. Uchovajte ju v súkromí.",
+  "backupSaved": "Záloha bola uložená.",
+  "backupError": "Zálohu sa nepodarilo vytvoriť. Skontrolujte obaly a voľné miesto.",
+  "invalidBackup": "Zálohu sa nepodarilo načítať. Skontrolujte súbor JSON.",
+  "replaceLists": "Zbierka: {owned} • Zoznam želaní: {wanted}\n\nZáloha nahradí oba zoznamy vrátane poznámok a hodnotení. Tento krok sa nedá vrátiť.",
+  "@replaceLists": {
+    "placeholders": {
+      "owned": {
+        "type": "int"
+      },
+      "wanted": {
+        "type": "int"
+      }
+    }
+  }
 }

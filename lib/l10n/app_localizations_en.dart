@@ -286,4 +286,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restore => 'Restore';
+
+  @override
+  String get exportBackup => 'Save JSON backup';
+
+  @override
+  String get importBackup => 'Restore from JSON backup';
+
+  @override
+  String get backupInfo =>
+      'The backup includes both lists, notes and saved covers. Keep it private.';
+
+  @override
+  String get backupSaved => 'Backup saved.';
+
+  @override
+  String get backupError =>
+      'Could not create the backup. Check your covers and free space.';
+
+  @override
+  String get invalidBackup => 'Could not read the backup. Check the JSON file.';
+
+  @override
+  String replaceLists(int owned, int wanted) {
+    return 'Collection: $owned • Wishlist: $wanted\n\nThis backup will replace both lists, including notes and ratings. This cannot be undone.';
+  }
 }

@@ -631,6 +631,48 @@ abstract class AppLocalizations {
   /// In sk, this message translates to:
   /// **'Obnoviť'**
   String get restore;
+
+  /// No description provided for @exportBackup.
+  ///
+  /// In sk, this message translates to:
+  /// **'Uložiť zálohu JSON'**
+  String get exportBackup;
+
+  /// No description provided for @importBackup.
+  ///
+  /// In sk, this message translates to:
+  /// **'Obnoviť zo zálohy JSON'**
+  String get importBackup;
+
+  /// No description provided for @backupInfo.
+  ///
+  /// In sk, this message translates to:
+  /// **'Záloha obsahuje oba zoznamy, poznámky aj uložené obaly. Uchovajte ju v súkromí.'**
+  String get backupInfo;
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In sk, this message translates to:
+  /// **'Záloha bola uložená.'**
+  String get backupSaved;
+
+  /// No description provided for @backupError.
+  ///
+  /// In sk, this message translates to:
+  /// **'Zálohu sa nepodarilo vytvoriť. Skontrolujte obaly a voľné miesto.'**
+  String get backupError;
+
+  /// No description provided for @invalidBackup.
+  ///
+  /// In sk, this message translates to:
+  /// **'Zálohu sa nepodarilo načítať. Skontrolujte súbor JSON.'**
+  String get invalidBackup;
+
+  /// No description provided for @replaceLists.
+  ///
+  /// In sk, this message translates to:
+  /// **'Zbierka: {owned} • Zoznam želaní: {wanted}\n\nZáloha nahradí oba zoznamy vrátane poznámok a hodnotení. Tento krok sa nedá vrátiť.'**
+  String replaceLists(int owned, int wanted);
 }
 
 class _AppLocalizationsDelegate
