@@ -185,15 +185,8 @@ class AlbumDetailScreen extends StatelessWidget {
                           ),
                         ],
                         const SizedBox(height: 28),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            context.l10n.tracks,
-                            style: theme.textTheme.titleLarge,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
                         TrackList(
+                          album: album,
                           tracks: album.tracks,
                           albumArtist: album.artist,
                         ),

@@ -11,6 +11,16 @@ flutter pub get
 flutter run
 ```
 
+## Lyric booklet
+
+Tap a track to open its page. Swipe between songs or use the index to jump to a different LP or side. The book button resumes the last page while the album stays open. Use the text controls to change size, alignment and whether the screen stays awake.
+
+Opening a song sends its artist, title, album and available duration or its selected entry ID to [LRCLIB](https://lrclib.net/docs). Choose another version from the menu if the recording differs. A missing result can also mean the song has no entry.
+
+For collection and wishlist albums, the menu lets you add personal lyrics. They work offline and take priority over the online version. Removing your entry restores the selected version. Discover previews are read-only.
+
+Private JSON backups include personal text and match IDs. Online lyrics stay in memory while the album is open. The public demo contains no lyrics.
+
 ## Demo tracklists
 
 The offline examples use vinyl side labels from these releases. Other editions can differ.
