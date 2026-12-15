@@ -8,6 +8,7 @@ import 'package:vinyl_vault/providers/collection_provider.dart';
 import 'package:vinyl_vault/services/storage_service.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test(
     'upgrading twice preserves edited albums and distinguishes repeated songs',
     () async {
@@ -54,6 +55,7 @@ void main() {
       expect(restored.first.toJson(), first.first.toJson());
       expect(restored.first.notes, 'First pressing');
       expect(restored.first.rating, 4);
+      expect(restored.first.genre, 'Progressive rock');
       expect(restored.first.title, 'Custom title');
       expect(restored.last.status, AlbumStatus.wanted);
       expect(restored.last.tracks.single.id, 'existing');

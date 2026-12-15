@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/collection_view.dart';
 import '../providers/collection_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/album_grid.dart';
+import '../widgets/collection_filters.dart';
 import '../widgets/collection_stats.dart';
 
 import 'wishlist_screen.dart';
@@ -19,6 +21,37 @@ class CollectionScreen extends StatefulWidget {
 class _CollectionScreenState extends State<CollectionScreen> {
   final search = TextEditingController();
 
+  late CollectionView view = CollectionView(
+    sort: context.read<CollectionProvider>().sortOrder,
+  );
+
+  Future<void> showFilters() async {
+    FocusScope.of(context).unfocus();
+    final collection = context.read<CollectionProvider>();
+    final result = await showModalBottomSheet<CollectionView>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) =>
+          CollectionFilters(current: view, albums: collection.owned),
+    );
+    if (!mounted || result == null) return;
+    final changed = view.sort != result.sort;
+    setState(() => view = result);
+    if (!changed) return;
+    try {
+      if (!await collection.saveSort(result.sort)) {
+        throw StateError('Sort not saved');
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Poradie sa nepodarilo uložiť.')),
+      );
+    }
+  }
+
   @override
   void dispose() {
     search.dispose();
@@ -29,12 +62,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
   Widget build(BuildContext context) {
     final collection = context.watch<CollectionProvider>();
     final albums = collection.owned;
-    final query = search.text.trim().toLowerCase();
-    final visible = albums.where(
-      (album) =>
-          album.artist.toLowerCase().contains(query) ||
-          album.title.toLowerCase().contains(query),
-    );
+    final visible = view.apply(albums, query: search.text);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Vinyl Vault'),
@@ -90,21 +118,63 @@ class _CollectionScreenState extends State<CollectionScreen> {
             else ...[
               CollectionStats(albums: albums),
               const SizedBox(height: 24),
-              TextField(
-                controller: search,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: 'Hľadať v zbierke',
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: search.text.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: 'Vymazať vyhľadávanie',
-                          icon: const Icon(Icons.clear),
-                          onPressed: () => setState(search.clear),
-                        ),
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: search,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        hintText: 'Hľadať v zbierke',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: search.text.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: 'Vymazať vyhľadávanie',
+                                icon: const Icon(Icons.clear),
+                                onPressed: () => setState(search.clear),
+                              ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  IconButton(
+                    tooltip: 'Zoradiť a filtrovať',
+                    icon: Icon(
+                      Icons.tune,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    onPressed: showFilters,
+                  ),
+                ],
               ),
+              if (view.filtered || view.sort != AlbumSort.artist)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          [
+                            if (view.sort != AlbumSort.artist)
+                              sortLabels[view.sort],
+                            if (view.favouritesOnly) 'Obľúbené',
+                            if (view.artist != null) view.artist,
+                            if (view.genre != null) view.genre,
+                          ].join(' · '),
+                        ),
+                      ),
+                      if (view.filtered)
+                        IconButton(
+                          tooltip: 'Vymazať filtre',
+                          onPressed: () => setState(
+                            () => view = CollectionView(sort: view.sort),
+                          ),
+                          icon: const Icon(Icons.filter_alt_off_outlined),
+                        ),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 20),
               if (visible.isEmpty)
                 const Text(

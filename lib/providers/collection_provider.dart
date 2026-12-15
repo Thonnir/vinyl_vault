@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../models/album.dart';
+import '../models/collection_view.dart';
 import '../services/artwork_service.dart';
 import '../services/storage_service.dart';
 
@@ -39,6 +40,9 @@ class CollectionProvider extends ChangeNotifier {
       if (url != null) _covers.putIfAbsent(url, () => service.load(url));
     }
   }
+
+  AlbumSort get sortOrder => _storage.sortOrder;
+  Future<bool> saveSort(AlbumSort sort) => _storage.saveSort(sort);
 
   Album? findById(String id) => _albums.where((a) => a.id == id).firstOrNull;
 

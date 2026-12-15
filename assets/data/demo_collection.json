@@ -1,6 +1,7 @@
 [
   {
     "id": "demo-ram",
+    "genre": "Electronic",
     "artist": "Daft Punk",
     "title": "Random Access Memories",
     "releaseYear": 2013,
@@ -89,6 +90,7 @@
   },
   {
     "id": "demo-communique",
+    "genre": "Rock",
     "artist": "Dire Straits",
     "title": "Communiqué",
     "releaseYear": 1979,
@@ -145,6 +147,7 @@
   },
   {
     "id": "demo-love",
+    "genre": "Rock",
     "artist": "Dire Straits",
     "title": "Love Over Gold",
     "releaseYear": 1982,
@@ -185,6 +188,7 @@
   },
   {
     "id": "demo-brothers",
+    "genre": "Rock",
     "artist": "Dire Straits",
     "title": "Brothers in Arms",
     "releaseYear": 1985,
@@ -249,6 +253,7 @@
   },
   {
     "id": "demo-rumours",
+    "genre": "Rock",
     "artist": "Fleetwood Mac",
     "title": "Rumours",
     "releaseYear": 1977,
@@ -325,6 +330,7 @@
   },
   {
     "id": "demo-moon",
+    "genre": "Progressive rock",
     "artist": "Pink Floyd",
     "title": "The Dark Side of the Moon",
     "releaseYear": 1973,

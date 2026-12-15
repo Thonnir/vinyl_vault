@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/album.dart';
+import '../models/collection_view.dart';
 import '../models/track.dart';
 
 class StorageService {
@@ -12,6 +13,15 @@ class StorageService {
   static const _key = 'albums';
 
   StorageService(this.prefs);
+
+  AlbumSort get sortOrder =>
+      AlbumSort.values
+          .where((sort) => sort.name == prefs.get('albumSort'))
+          .firstOrNull ??
+      AlbumSort.artist;
+
+  Future<bool> saveSort(AlbumSort sort) =>
+      prefs.setString('albumSort', sort.name);
 
   Future<void> seedDemo() async {
     List<Album>? saved;
@@ -21,8 +31,9 @@ class StorageService {
       //let the collection screen report unreadable data
       return;
     }
-    bool missingTracks(Album a) => a.id.startsWith('demo-') && a.tracks.isEmpty;
-    if (saved != null && !saved.any(missingTracks)) {
+    bool missingData(Album a) =>
+        a.id.startsWith('demo-') && (a.tracks.isEmpty || a.genre == null);
+    if (saved != null && !saved.any(missingData)) {
       //upgrade older saves without replacing the user's tracklists
       if (saved.any(_needsIds)) await save(saved);
       return;
@@ -37,12 +48,15 @@ class StorageService {
       return;
     }
 
-    //fill in missing tracks without bringing back deleted demo albums
-    final tracks = {for (final album in demo) album.id: album.tracks};
+    //fill in missing details without bringing back deleted demo albums
+    final originals = {for (final album in demo) album.id: album};
     await save([
       for (final album in saved)
-        if (missingTracks(album))
-          album.copyWith(tracks: tracks[album.id])
+        if (missingData(album))
+          album.copyWith(
+            tracks: album.tracks.isEmpty ? originals[album.id]?.tracks : null,
+            genre: album.genre ?? originals[album.id]?.genre,
+          )
         else
           album,
     ]);
