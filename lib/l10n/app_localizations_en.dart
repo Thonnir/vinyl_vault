@@ -250,6 +250,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apply => 'Apply';
 
   @override
+  String get randomAlbum => 'Random album';
+
+  @override
   String get albums => 'Albums';
 
   @override

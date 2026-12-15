@@ -135,7 +135,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
               Text(context.l10n.emptyCollection, textAlign: TextAlign.center)
             else ...[
               CollectionStats(albums: albums),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(

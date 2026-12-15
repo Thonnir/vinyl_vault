@@ -252,6 +252,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get apply => 'Použiť';
 
   @override
+  String get randomAlbum => 'Náhodný album';
+
+  @override
   String get albums => 'Albumy';
 
   @override

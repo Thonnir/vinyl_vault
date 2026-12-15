@@ -25,6 +25,13 @@ void main() {
     expect(find.text('Moon'), findsOneWidget);
     expect(find.text('Albumy'), findsOneWidget);
     expect(find.text('—'), findsOneWidget);
+    await tester.tap(find.text('Náhodný album'));
+    await tester.pumpAndSettle();
+    expect(find.text('Detail albumu'), findsOneWidget);
+    expect(find.text('Moon'), findsOneWidget);
+    await tester.tap(find.byTooltip('Späť'));
+    await tester.pumpAndSettle();
+    expect(find.text('Albumy'), findsOneWidget);
   });
 
   testWidgets('shows a lower bound when one record count is missing', (
