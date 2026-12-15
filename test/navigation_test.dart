@@ -89,20 +89,49 @@ void main() {
     await tester.tap(find.text('Box set'));
     await tester.pumpAndSettle();
     expect(find.text('Orchestra'), findsNothing);
-    await tester.ensureVisible(find.text('LP 6'));
-    await tester.tap(find.text('LP 6'));
+    await tester.ensureVisible(find.byTooltip('LP 6'));
+    await tester.tap(find.byTooltip('LP 6'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Strana L'));
-    await tester.tap(find.text('Strana L'));
-    await tester.pumpAndSettle();
+    expect(find.text('Strana K'), findsOneWidget);
+    expect(find.text('Strana L'), findsOneWidget);
+    expect(find.text('Piece 1'), findsNothing);
     expect(find.text('Guest soloist'), findsOneWidget);
     expect(find.text('Piece 12'), findsOneWidget);
-    expect(find.text('Piece 11'), findsNothing);
-    expect(find.text('3:02'), findsOneWidget);
+    expect(find.text('Piece 11'), findsOneWidget);
+    expect(find.text('3:02'), findsNWidgets(2));
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Vinyl Vault'), findsOneWidget);
   });
+
+  for (final complete in [true, false]) {
+    testWidgets('one LP with complete side labels: $complete', (tester) async {
+      await openApp(
+        tester,
+        Album(
+          id: 'solo',
+          title: 'Solo',
+          artist: 'Band',
+          status: AlbumStatus.owned,
+          tracks: [
+            const Track(title: 'First', discNumber: 1, position: 'A1'),
+            Track(
+              title: 'Second',
+              discNumber: 1,
+              position: complete ? 'B1' : '2',
+            ),
+          ],
+        ),
+      );
+      await tester.tap(find.text('Solo'));
+      await tester.pumpAndSettle();
+      expect(find.text('LP'), findsNothing);
+      expect(find.text('Strana A'), complete ? findsOneWidget : findsNothing);
+      expect(find.text('Strana B'), complete ? findsOneWidget : findsNothing);
+      expect(find.text('First'), findsOneWidget);
+      expect(find.text('Second'), findsOneWidget);
+    });
+  }
 
   testWidgets(
     'rate an album, clear the stars and see the favourite on the grid',
