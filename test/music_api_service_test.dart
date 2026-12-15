@@ -6,6 +6,26 @@ import 'package:http/testing.dart';
 import 'package:vinyl_vault/services/music_api_service.dart';
 
 void main() {
+  for (final (input, prefix) in [
+    ('led zep', 'led AND zep*'),
+    ('  Brothers  in Arm ', 'brothers AND in AND arm*'),
+    ('Zepp', 'zepp*'),
+    ('AC/DC', 'ac AND dc*'),
+  ]) {
+    test('search supports partial artist and album names for $input', () async {
+      final api = MusicApiService(
+        MockClient((request) async {
+          final query = request.url.queryParameters['query']!;
+          expect(query, contains('artist:($prefix)'));
+          expect(query, contains('release:($prefix)'));
+          expect(query, contains('AND format:*vinyl*'));
+          return http.Response('{"releases":[]}', 200);
+        }),
+      );
+      await api.search(input);
+    });
+  }
+
   test('search keeps vinyl editions and their release group', () async {
     var calls = 0;
     final api = MusicApiService(

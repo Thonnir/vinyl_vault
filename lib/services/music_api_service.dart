@@ -80,8 +80,18 @@ class MusicApiService {
     final cached = _recent[key];
     if (cached != null) return cached;
     final text = input.trim().replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+    //prefer the exact phrase but allow the last word to be unfinished
+    final words = RegExp(
+      r'[\p{L}\p{N}]+',
+      unicode: true,
+    ).allMatches(text.toLowerCase()).map((match) => match[0]!).toList();
+    var query = 'artist:"$text"^2 OR release:"$text"^2';
+    if (words.isNotEmpty) {
+      final prefix = '${words.join(' AND ')}*';
+      query += ' OR artist:($prefix) OR release:($prefix)';
+    }
     final data = await _get('', {
-      'query': '(artist:"$text" OR release:"$text") AND format:*vinyl*',
+      'query': '($query) AND format:*vinyl*',
       'limit': '100',
       if (offset > 0) 'offset': offset.toString(),
     });
