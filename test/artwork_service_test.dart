@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -23,6 +24,22 @@ void main() {
   });
 
   tearDown(() => folder.delete(recursive: true));
+
+  test('a wide cover survives the small image check', () async {
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder).drawColor(const ui.Color(0xffcc8800), ui.BlendMode.src);
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(500, 480);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    picture.dispose();
+    final service = ArtworkService(
+      folder,
+      MockClient((_) async => fail('offline')),
+    );
+    final name = await service.importCover(data!.buffer.asUint8List());
+    expect(await service.load(name), isNotNull);
+  });
 
   test('a fresh service can open saved artwork offline', () async {
     var requests = 0;

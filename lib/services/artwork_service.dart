@@ -54,7 +54,11 @@ class ArtworkService {
 
   Future<bool> _valid(Uint8List bytes) async {
     try {
-      final image = await ui.instantiateImageCodec(bytes, targetWidth: 1);
+      final image = await ui.instantiateImageCodec(
+        bytes,
+        targetWidth: 1,
+        targetHeight: 1,
+      );
       try {
         final frame = await image.getNextFrame();
         frame.image.dispose();
