@@ -62,7 +62,11 @@ class _AlbumFormScreenState extends State<AlbumFormScreen> {
         SizedBox.square(
           dimension: 96,
           child: picked == null
-              ? AlbumArtwork(title: album?.title ?? '', url: path)
+              ? AlbumArtwork(
+                  albumId: album?.id,
+                  title: album?.title ?? '',
+                  url: path,
+                )
               : ClipRRect(
                   borderRadius: BorderRadius.circular(10),
                   child: Image.memory(

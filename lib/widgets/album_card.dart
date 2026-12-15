@@ -21,7 +21,11 @@ class AlbumCard extends StatelessWidget {
         children: [
           Hero(
             tag: album.id,
-            child: AlbumArtwork(title: album.title, url: album.cover),
+            child: AlbumArtwork(
+              albumId: album.id,
+              title: album.title,
+              url: album.cover,
+            ),
           ),
           const SizedBox(height: 8),
           Row(

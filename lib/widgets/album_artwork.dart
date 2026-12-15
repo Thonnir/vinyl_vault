@@ -9,7 +9,8 @@ import '../providers/collection_provider.dart';
 class AlbumArtwork extends StatelessWidget {
   final String title;
   final String? url;
-  const AlbumArtwork({super.key, required this.title, this.url});
+  final String? albumId;
+  const AlbumArtwork({super.key, required this.title, this.url, this.albumId});
 
   static const colours = [
     Color(0xff84acba),
@@ -22,7 +23,13 @@ class AlbumArtwork extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (url == null) return placeholder();
+    if (url == null) {
+      //use the bundled sleeve unless the user picked a custom cover
+      if (albumId?.startsWith('demo-') == true) {
+        return cover(AssetImage('assets/images/albums/$albumId.jpg'));
+      }
+      return placeholder();
+    }
     final local = context.read<CollectionProvider>().coverFor(url!);
     if (local == null) return cover(NetworkImage(url!));
 
