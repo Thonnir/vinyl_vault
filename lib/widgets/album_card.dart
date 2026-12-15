@@ -26,6 +26,8 @@ class AlbumCard extends StatelessWidget {
         children: [
           Hero(
             tag: album.id,
+            //keep the cover square while it moves
+            createRectTween: (start, end) => RectTween(begin: start, end: end),
             child: AlbumArtwork(
               albumId: album.id,
               title: album.title,
