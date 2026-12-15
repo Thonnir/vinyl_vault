@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/localization.dart';
+import '../widgets/album_actions.dart';
 import '../models/album.dart';
 import '../models/music_release.dart';
 import '../providers/collection_provider.dart';
@@ -82,7 +83,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     if (release.catalogueNumber?.isNotEmpty == true) release.catalogueNumber,
   ].join(' · ');
 
-  Future<void> openAlbum(List<MusicRelease> releases) async {
+  Future<void> openAlbum(
+    List<MusicRelease> releases, {
+    bool quick = false,
+  }) async {
     FocusScope.of(context).unfocus();
     final collection = context.read<CollectionProvider>();
     final release = releases.length == 1
@@ -121,6 +125,16 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           );
     if (!mounted || release == null) return;
     final id = release.album.id;
+    if (quick) {
+      await showAlbumActions(
+        context,
+        collection.findById(id) ??
+            release.album.copyWith(
+              artworkUrl: 'https://coverartarchive.org/release/$id/front-250',
+            ),
+      );
+      return;
+    }
     Navigator.push(
       context,
       MaterialPageRoute<void>(
@@ -234,6 +248,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           )
                         : const Icon(Icons.chevron_right),
                     onTap: () => openAlbum(releases),
+                    onLongPress: () => openAlbum(releases, quick: true),
                   );
                 },
               ),

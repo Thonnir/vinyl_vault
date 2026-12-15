@@ -94,6 +94,22 @@ void main() {
   }
 
   testWidgets(
+    'hold a search result and save the selected edition with tracks',
+    (tester) async {
+      await start(tester);
+      await submit(tester, 'Sun');
+      await tester.longPress(find.widgetWithText(ListTile, 'Sun'));
+      await tester.pumpAndSettle();
+      await tap(tester, '2000 · GB · 2 LP');
+      await tap(tester, 'Pridať do zoznamu želaní');
+      final saved = storage.load()!.single;
+      expect(saved.status, AlbumStatus.wanted);
+      expect(saved.id, 'lp2');
+      expect(saved.tracks.single.title, 'Light');
+    },
+  );
+
+  testWidgets(
     'choose an edition, preview, save and reopen without a duplicate lookup',
     (tester) async {
       await start(tester);
