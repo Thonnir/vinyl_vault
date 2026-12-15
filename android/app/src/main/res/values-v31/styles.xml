@@ -1,0 +1,7 @@
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@color/vault_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/vault_record</item>
+        <item name="android:windowBackground">@color/vault_background</item>
+    </style>
+</resources>
