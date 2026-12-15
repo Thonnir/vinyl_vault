@@ -13,6 +13,7 @@ import 'providers/collection_provider.dart';
 import 'screens/collection_screen.dart';
 import 'services/artwork_service.dart';
 import 'services/music_api_service.dart';
+import 'services/lyrics_service.dart';
 import 'services/storage_service.dart';
 import 'theme/app_theme.dart';
 
@@ -38,10 +39,14 @@ class VinylVaultApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider.value(value: prefs),
         ChangeNotifierProvider(create: (_) => LanguageProvider(prefs)),
         Provider(
           create: (_) => http.Client(),
           dispose: (_, client) => client.close(),
+        ),
+        Provider(
+          create: (context) => LyricsService(context.read<http.Client>()),
         ),
         ChangeNotifierProvider(
           create: (context) => CollectionProvider(
