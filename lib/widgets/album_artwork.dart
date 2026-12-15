@@ -31,7 +31,14 @@ class AlbumArtwork extends StatelessWidget {
       return placeholder();
     }
     final local = context.read<CollectionProvider>().coverFor(url!);
-    if (local == null) return cover(NetworkImage(url!));
+    if (url!.startsWith('https://')) {
+      final preview = NetworkImage(url!);
+      //keep the visible search cover while saving its offline copy
+      if (local == null || imageCache.containsKey(preview)) {
+        return cover(preview);
+      }
+    }
+    if (local == null) return placeholder();
 
     return FutureBuilder<File?>(
       future: local,
