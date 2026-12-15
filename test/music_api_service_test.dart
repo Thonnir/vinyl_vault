@@ -7,8 +7,10 @@ import 'package:vinyl_vault/services/music_api_service.dart';
 
 void main() {
   test('search keeps vinyl editions and their release group', () async {
+    var calls = 0;
     final api = MusicApiService(
       MockClient((request) async {
+        calls++;
         expect(request.url.host, 'musicbrainz.org');
         expect(
           request.url.queryParameters['query'],
@@ -46,6 +48,8 @@ void main() {
     expect(await api.search('  '), isEmpty);
     final results = await api.search(' Björk ');
     expect(results, hasLength(2));
+    expect(await api.search('björk'), results);
+    expect(calls, 1);
     expect(results.first.groupId, 'group');
     expect(results.first.country, 'GB');
     expect(results.first.catalogueNumber, 'LP-1993');
@@ -145,6 +149,33 @@ void main() {
     expect(attempts, 2);
   });
 
+  test('follow a short retry-after on the first search', () async {
+    var attempts = 0;
+    final api = MusicApiService(
+      MockClient((_) async {
+        attempts++;
+        if (attempts <= 2) {
+          return http.Response('Busy', 503, headers: {'retry-after': '1'});
+        }
+        return http.Response('{"releases":[]}', 200);
+      }),
+    );
+    expect(await api.search('Band'), isEmpty);
+    expect(attempts, 3);
+  });
+
+  test('leave long retry intervals to the user', () async {
+    var attempts = 0;
+    final api = MusicApiService(
+      MockClient((_) async {
+        attempts++;
+        return http.Response('Busy', 503, headers: {'retry-after': '60'});
+      }),
+    );
+    await expectLater(api.search('Band'), throwsA(isA<MusicBrainzBusy>()));
+    expect(attempts, 1);
+  });
+
   test('a persistent outage is not an empty search', () async {
     var attempts = 0;
     final api = MusicApiService(
@@ -153,8 +184,8 @@ void main() {
         return http.Response('Busy', 503);
       }),
     );
-    await expectLater(api.search('Band'), throwsA(isA<http.ClientException>()));
-    expect(attempts, 2);
+    await expectLater(api.search('Band'), throwsA(isA<MusicBrainzBusy>()));
+    expect(attempts, 4);
   });
 
   test('invalid response data produces a format error', () async {

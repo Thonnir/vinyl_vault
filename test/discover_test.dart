@@ -21,6 +21,7 @@ class TestCatalogue extends MusicApiService {
   @override
   Future<List<MusicRelease>> search(String input, {int offset = 0}) async {
     if (unavailable) throw Exception('Offline');
+    if (input == 'Busy') throw MusicBrainzBusy(Uri.https('musicbrainz.org'));
     if (input != 'Sun') return [];
     return [
       for (final count in [1, 2])
@@ -123,6 +124,8 @@ void main() {
         find.text('Zadajte názov albumu alebo interpreta.'),
         findsOneWidget,
       );
+      await submit(tester, 'Busy');
+      expect(find.textContaining('MusicBrainz'), findsOneWidget);
       await submit(tester, 'Moon');
       expect(find.text('Nenašli sa žiadne vinylové vydania.'), findsOneWidget);
       api.unavailable = true;

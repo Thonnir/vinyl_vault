@@ -14,6 +14,7 @@
   "discoverHint": "Vyhľadajte album alebo interpreta.",
   "enterSearch": "Zadajte názov albumu alebo interpreta.",
   "noReleases": "Nenašli sa žiadne vinylové vydania.",
+  "serverBusy": "MusicBrainz je práve preťažený. Skúste to o chvíľu znova.",
   "searchFailed": "Vyhľadávanie zlyhalo. Skontrolujte pripojenie.",
   "chooseEdition": "Vyberte vydanie",
   "saved": "Uložené",

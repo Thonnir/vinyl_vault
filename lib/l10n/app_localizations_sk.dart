@@ -53,6 +53,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get noReleases => 'Nenašli sa žiadne vinylové vydania.';
 
   @override
+  String get serverBusy =>
+      'MusicBrainz je práve preťažený. Skúste to o chvíľu znova.';
+
+  @override
   String get searchFailed => 'Vyhľadávanie zlyhalo. Skontrolujte pripojenie.';
 
   @override

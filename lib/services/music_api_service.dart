@@ -6,7 +6,12 @@ import '../models/album.dart';
 import '../models/music_release.dart';
 import '../models/track.dart';
 
+class MusicBrainzBusy extends http.ClientException {
+  MusicBrainzBusy(Uri uri) : super('MusicBrainz is busy', uri);
+}
+
 class MusicApiService {
+  final _recent = <(String, int), List<MusicRelease>>{};
   final http.Client _client;
   MusicApiService(this._client);
 
@@ -42,8 +47,19 @@ class MusicApiService {
       'fmt': 'json',
     });
     var response = await _request(uri);
-    if (response.statusCode == 503 && response.headers['retry-after'] == null) {
+    for (final delay in [1, 2, 4]) {
+      if (response.statusCode != 503 && response.statusCode != 429) break;
+      //wait at least as long as musicbrainz asks before trying again
+      final header = response.headers['retry-after'];
+      final seconds = header == null ? 0 : int.tryParse(header);
+      if (seconds == null || seconds < 0 || seconds > 5) break;
+      await Future<void>.delayed(
+        Duration(seconds: seconds > delay ? seconds : delay),
+      );
       response = await _request(uri);
+    }
+    if (response.statusCode == 503 || response.statusCode == 429) {
+      throw MusicBrainzBusy(uri);
     }
     if (response.statusCode != 200) {
       throw http.ClientException(
@@ -60,6 +76,9 @@ class MusicApiService {
 
   Future<List<MusicRelease>> search(String input, {int offset = 0}) async {
     if (input.trim().isEmpty) return [];
+    final key = (input.trim().toLowerCase(), offset);
+    final cached = _recent[key];
+    if (cached != null) return cached;
     final text = input.trim().replaceAll('\\', '\\\\').replaceAll('"', '\\"');
     final data = await _get('', {
       'query': '(artist:"$text" OR release:"$text") AND format:*vinyl*',
@@ -84,6 +103,11 @@ class MusicApiService {
               : labels.first['catalog-number'],
         ),
       );
+    }
+    //only keep successful searches while the app is open
+    if (results.isNotEmpty) {
+      if (_recent.length >= 10) _recent.remove(_recent.keys.first);
+      _recent[key] = List.unmodifiable(results);
     }
     return results;
   }

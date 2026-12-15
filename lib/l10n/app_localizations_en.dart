@@ -53,6 +53,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noReleases => 'No vinyl releases found.';
 
   @override
+  String get serverBusy => 'MusicBrainz is busy. Please try again in a moment.';
+
+  @override
   String get searchFailed => 'Search failed. Check your connection.';
 
   @override

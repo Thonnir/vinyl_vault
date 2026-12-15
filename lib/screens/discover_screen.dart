@@ -60,10 +60,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       }
       groups = albums.values.toList();
       if (groups.isEmpty) message = context.l10n.noReleases;
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       failed = true;
-      message = context.l10n.searchFailed;
+      message = error is MusicBrainzBusy
+          ? context.l10n.serverBusy
+          : context.l10n.searchFailed;
     } finally {
       if (mounted) setState(() => loading = false);
     }

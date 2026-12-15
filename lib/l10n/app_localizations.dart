@@ -182,6 +182,12 @@ abstract class AppLocalizations {
   /// **'Nenašli sa žiadne vinylové vydania.'**
   String get noReleases;
 
+  /// No description provided for @serverBusy.
+  ///
+  /// In sk, this message translates to:
+  /// **'MusicBrainz je práve preťažený. Skúste to o chvíľu znova.'**
+  String get serverBusy;
+
   /// No description provided for @searchFailed.
   ///
   /// In sk, this message translates to:
