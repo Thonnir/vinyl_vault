@@ -24,6 +24,66 @@ void main() {
     await tester.pumpWidget(VinylVaultApp(prefs: prefs));
   }
 
+  Future<void> hold(WidgetTester tester) async {
+    await tester.longPress(find.text('Sun'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> choose(WidgetTester tester, Finder target) async {
+    await tester.ensureVisible(target);
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('long press to favourite, rate, clear and confirm removal', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      Album(id: 'sun', title: 'Sun', artist: 'Trio', status: AlbumStatus.owned),
+    );
+    final storage = StorageService(await SharedPreferences.getInstance());
+    await hold(tester);
+    await choose(tester, find.text('Pridať medzi obľúbené'));
+    expect(storage.load()!.last.isFavourite, isTrue);
+    await hold(tester);
+    await choose(tester, find.text('Hodnotenie'));
+    await choose(tester, find.byTooltip('4 z 5'));
+    expect(storage.load()!.last.rating, 4);
+    await hold(tester);
+    await choose(tester, find.text('Hodnotenie'));
+    await choose(tester, find.byTooltip('Zrušiť hodnotenie'));
+    expect(storage.load()!.last.rating, isNull);
+    for (final label in ['Zrušiť', 'Odobrať']) {
+      await hold(tester);
+      await choose(tester, find.text('Odobrať zo zbierky'));
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(storage.load()!.length, 2);
+      await choose(tester, find.text(label));
+    }
+    expect(storage.load()!.single.id, 'other');
+  });
+
+  testWidgets('move a wishlist album from its menu', (tester) async {
+    await openApp(
+      tester,
+      Album(
+        id: 'sun',
+        title: 'Sun',
+        artist: 'Trio',
+        status: AlbumStatus.wanted,
+      ),
+    );
+    await choose(tester, find.byTooltip('Zoznam želaní'));
+    await hold(tester);
+    expect(find.text('Hodnotenie'), findsNothing);
+    await choose(tester, find.text('Presunúť do zbierky'));
+    expect(
+      StorageService(await SharedPreferences.getInstance()).load()!.last.status,
+      AlbumStatus.owned,
+    );
+  });
+
   testWidgets('open a filtered album and return to the same results', (
     tester,
   ) async {

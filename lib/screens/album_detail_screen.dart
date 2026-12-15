@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/localization.dart';
+import '../widgets/album_actions.dart';
 import '../models/album.dart';
 import '../providers/collection_provider.dart';
 import '../theme/app_theme.dart';
@@ -29,23 +30,7 @@ class AlbumDetailScreen extends StatelessWidget {
   }
 
   Future<void> confirmRemoval(BuildContext context, Album album) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.removeTitle),
-        content: Text(context.l10n.removeQuestion(album.title)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.l10n.remove),
-          ),
-        ],
-      ),
-    );
+    final confirmed = await showRemovalDialog(context, album);
     if (confirmed != true || !context.mounted) return;
     await save(context, context.read<CollectionProvider>().remove(albumId));
     if (context.mounted &&
