@@ -9,6 +9,8 @@ import '../widgets/notes_dialog.dart';
 import '../widgets/rating_stars.dart';
 import '../widgets/track_list.dart';
 
+import 'album_form_screen.dart';
+
 class AlbumDetailScreen extends StatelessWidget {
   final String albumId;
 
@@ -70,6 +72,17 @@ class AlbumDetailScreen extends StatelessWidget {
         ),
         title: const Text('Detail albumu'),
         actions: [
+          if (album != null && album.status != null)
+            IconButton(
+              tooltip: 'Upraviť album',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<String>(
+                  builder: (_) => AlbumFormScreen(album: album),
+                ),
+              ),
+            ),
           if (album != null && album.status == AlbumStatus.owned)
             IconButton(
               tooltip: album.isFavourite
@@ -99,7 +112,7 @@ class AlbumDetailScreen extends StatelessWidget {
                             tag: album.id,
                             child: AlbumArtwork(
                               title: album.title,
-                              url: album.artworkUrl,
+                              url: album.cover,
                             ),
                           ),
                         ),

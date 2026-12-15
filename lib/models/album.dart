@@ -11,6 +11,7 @@ class Album {
   final String? genre;
   final String? artworkUrl;
   final String? artworkPath;
+  String? get cover => artworkPath ?? artworkUrl;
   final List<Track> tracks;
 
   //search results have no status until we save them

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/album.dart';
 import '../providers/collection_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/album_grid.dart';
@@ -25,7 +26,10 @@ class WishlistScreen extends StatelessWidget {
         tooltip: 'Pridať album',
         onPressed: () => Navigator.push(
           context,
-          MaterialPageRoute<void>(builder: (_) => const DiscoverScreen()),
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                const DiscoverScreen(destination: AlbumStatus.wanted),
+          ),
         ),
         child: const Icon(Icons.add),
       ),

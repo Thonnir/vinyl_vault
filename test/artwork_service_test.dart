@@ -88,4 +88,35 @@ void main() {
     await collection.add(other, AlbumStatus.owned);
     expect(await (await collection.coverFor(url))!.exists(), isTrue);
   });
+
+  test(
+    'gallery covers survive restart and removing a cover preserves the photo',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = StorageService(await SharedPreferences.getInstance());
+      final photo = await File('${folder.path}/original.png').writeAsBytes(png);
+      final artwork = ArtworkService(
+        folder,
+        MockClient((_) async => throw StateError('Offline')),
+      );
+      final collection = CollectionProvider(storage, artwork: artwork);
+      final path = await artwork.importCover(await photo.readAsBytes());
+      expect(path, isNot(contains('/')));
+      final album = Album(
+        id: '1',
+        title: 'Intro',
+        artist: 'Band',
+        artworkPath: path,
+      );
+      await collection.add(album, AlbumStatus.wanted);
+      final reopened = CollectionProvider(storage, artwork: artwork);
+      final cover = await reopened.coverFor(
+        reopened.wanted.single.artworkPath!,
+      );
+      expect(await cover!.readAsBytes(), png);
+      await reopened.remove('1');
+      expect(await cover.exists(), isFalse);
+      expect(await photo.readAsBytes(), png);
+    },
+  );
 }

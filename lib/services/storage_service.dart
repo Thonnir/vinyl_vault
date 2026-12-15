@@ -31,11 +31,16 @@ class StorageService {
       //let the collection screen report unreadable data
       return;
     }
+    //only fill old demo genres once so a cleared field stays empty
+    const upgraded = 'demoGenresAdded';
+    final addGenres = prefs.getBool(upgraded) != true;
     bool missingData(Album a) =>
-        a.id.startsWith('demo-') && (a.tracks.isEmpty || a.genre == null);
+        a.id.startsWith('demo-') &&
+        (a.tracks.isEmpty || (addGenres && a.genre == null));
     if (saved != null && !saved.any(missingData)) {
       //upgrade older saves without replacing the user's tracklists
       if (saved.any(_needsIds)) await save(saved);
+      if (addGenres) await prefs.setBool(upgraded, true);
       return;
     }
     final data = await rootBundle.loadString(
@@ -45,6 +50,7 @@ class StorageService {
     if (saved == null) {
       final now = DateTime.now();
       await save(demo.map((a) => a.copyWith(dateAdded: now)).toList());
+      await prefs.setBool(upgraded, true);
       return;
     }
 
@@ -55,11 +61,14 @@ class StorageService {
         if (missingData(album))
           album.copyWith(
             tracks: album.tracks.isEmpty ? originals[album.id]?.tracks : null,
-            genre: album.genre ?? originals[album.id]?.genre,
+            genre: addGenres
+                ? album.genre ?? originals[album.id]?.genre
+                : album.genre,
           )
         else
           album,
     ]);
+    await prefs.setBool(upgraded, true);
   }
 
   List<Album>? load() {

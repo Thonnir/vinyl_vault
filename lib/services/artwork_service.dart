@@ -12,7 +12,21 @@ class ArtworkService {
 
   ArtworkService(this.folder, this.client);
 
+  static final _galleryName = RegExp(r'^gallery-[0-9a-f]{64}\.cover$');
+
+  Future<String> importCover(Uint8List bytes) async {
+    if (!await _valid(bytes)) throw const FormatException('Invalid cover');
+    final name = 'gallery-${sha256.convert(bytes)}.cover';
+    await folder.create(recursive: true);
+    final file = _file(name);
+    final temp = File('${file.path}.part');
+    await temp.writeAsBytes(bytes);
+    await temp.rename(file.path);
+    return name;
+  }
+
   File _file(String url) {
+    if (_galleryName.hasMatch(url)) return File('${folder.path}/$url');
     //use the same filename even if the app folder moves on ios
     final name = sha256.convert(utf8.encode(url));
     return File('${folder.path}/$name.cover');
@@ -40,6 +54,7 @@ class ArtworkService {
         if (await _valid(await file.readAsBytes())) return file;
         await file.delete();
       }
+      if (_galleryName.hasMatch(url)) return null;
       final response = await client
           .get(Uri.parse(url))
           .timeout(const Duration(seconds: 15));

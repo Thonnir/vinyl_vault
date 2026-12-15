@@ -8,9 +8,11 @@ import '../services/music_api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/album_artwork.dart';
 import 'album_detail_screen.dart';
+import 'album_form_screen.dart';
 
 class DiscoverScreen extends StatefulWidget {
-  const DiscoverScreen({super.key});
+  final AlbumStatus destination;
+  const DiscoverScreen({super.key, this.destination = AlbumStatus.owned});
 
   @override
   State<DiscoverScreen> createState() => _DiscoverScreenState();
@@ -129,7 +131,32 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   Widget build(BuildContext context) {
     final collection = context.watch<CollectionProvider>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Objavovať')),
+      appBar: AppBar(
+        title: const Text('Objavovať'),
+        actions: [
+          TextButton.icon(
+            icon: const Icon(Icons.add),
+            label: const Text('Pridať ručne'),
+            onPressed: () async {
+              FocusScope.of(context).unfocus();
+              final id = await Navigator.push(
+                context,
+                MaterialPageRoute<String>(
+                  builder: (_) =>
+                      AlbumFormScreen(destination: widget.destination),
+                ),
+              );
+              if (id == null || !context.mounted) return;
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => AlbumDetailScreen(albumId: id),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [

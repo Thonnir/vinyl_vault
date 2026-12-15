@@ -36,7 +36,7 @@ class CollectionProvider extends ChangeNotifier {
     final service = artwork;
     if (service == null) return;
     for (final album in _albums) {
-      final url = album.artworkUrl;
+      final url = album.cover;
       if (url != null) _covers.putIfAbsent(url, () => service.load(url));
     }
   }
@@ -72,7 +72,7 @@ class CollectionProvider extends ChangeNotifier {
     notifyListeners();
 
     //two editions can use the same cover
-    final used = _albums.map((album) => album.artworkUrl).toSet();
+    final used = _albums.map((album) => album.cover).toSet();
     for (final url in _covers.keys.toList()) {
       if (used.contains(url)) continue;
       final file = await _covers.remove(url);
