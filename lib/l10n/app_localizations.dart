@@ -560,12 +560,6 @@ abstract class AppLocalizations {
   /// **'Použiť'**
   String get apply;
 
-  /// No description provided for @randomAlbum.
-  ///
-  /// In sk, this message translates to:
-  /// **'Náhodný album'**
-  String get randomAlbum;
-
   /// No description provided for @albums.
   ///
   /// In sk, this message translates to:
