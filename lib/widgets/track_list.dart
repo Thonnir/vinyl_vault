@@ -5,7 +5,9 @@ import '../models/track.dart';
 class TrackList extends StatefulWidget {
   final List<Track> tracks;
 
-  const TrackList({super.key, required this.tracks});
+  final String albumArtist;
+
+  const TrackList({super.key, required this.tracks, required this.albumArtist});
 
   @override
   State<TrackList> createState() => _TrackListState();
@@ -98,9 +100,20 @@ class _TrackListState extends State<TrackList> {
                     ),
                   ),
                 Expanded(
-                  child: Text(
-                    track.title,
-                    style: Theme.of(context).textTheme.bodyLarge,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        track.title,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                      if (track.artist != null &&
+                          track.artist != widget.albumArtist)
+                        Text(
+                          track.artist!,
+                          style: TextStyle(color: colours.onSurfaceVariant),
+                        ),
+                    ],
                   ),
                 ),
                 if (track.durationMs != null)

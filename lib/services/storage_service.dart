@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/album.dart';
+import '../models/track.dart';
 
 class StorageService {
   final SharedPreferences prefs;
@@ -20,7 +22,11 @@ class StorageService {
       return;
     }
     bool missingTracks(Album a) => a.id.startsWith('demo-') && a.tracks.isEmpty;
-    if (saved != null && !saved.any(missingTracks)) return;
+    if (saved != null && !saved.any(missingTracks)) {
+      //upgrade older saves without replacing the user's tracklists
+      if (saved.any(_needsIds)) await save(saved);
+      return;
+    }
     final data = await rootBundle.loadString(
       'assets/data/demo_collection.json',
     );
@@ -56,8 +62,28 @@ class StorageService {
         .toList();
   }
 
-  Future<void> save(List<Album> albums) async {
-    final saved = await prefs.setString(_key, jsonEncode(albums));
+  bool _needsIds(Album album) =>
+      album.tracks.any((track) => track.id == null || track.id!.isEmpty);
+
+  Album _withTrackIds(Album album) {
+    if (!_needsIds(album)) return album;
+    final random = Random.secure();
+    return album.copyWith(
+      tracks: album.tracks.map((track) {
+        if (track.id?.isNotEmpty == true) return track;
+        final bytes = List.generate(16, (_) => random.nextInt(256));
+        return Track.fromJson({
+          ...track.toJson(),
+          'id': 'local-${base64Url.encode(bytes)}',
+        });
+      }).toList(),
+    );
+  }
+
+  Future<List<Album>> save(List<Album> albums) async {
+    final entries = albums.map(_withTrackIds).toList();
+    final saved = await prefs.setString(_key, jsonEncode(entries));
     if (!saved) throw StateError('Could not save albums');
+    return entries;
   }
 }

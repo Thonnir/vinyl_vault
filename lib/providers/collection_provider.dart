@@ -62,8 +62,7 @@ class CollectionProvider extends ChangeNotifier {
 
   Future<void> _save(List<Album> albums) async {
     if (_loadFailed) throw StateError('Cannot overwrite unreadable albums');
-    await _storage.save(albums);
-    _albums = albums;
+    _albums = await _storage.save(albums);
     _firstLaunch = false;
     _loadCovers();
     notifyListeners();

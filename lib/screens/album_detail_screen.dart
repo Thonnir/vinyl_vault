@@ -203,7 +203,10 @@ class AlbumDetailScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        TrackList(tracks: album.tracks),
+                        TrackList(
+                          tracks: album.tracks,
+                          albumArtist: album.artist,
+                        ),
                         if (album.status != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 24),

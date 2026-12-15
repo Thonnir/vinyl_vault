@@ -82,8 +82,23 @@ void main() {
                       for (int side = i; side < i + 2; side++)
                         for (int n = 1; n <= counts[side]; n++)
                           {
+                            'id': 'track-$side-$n',
+                            if (n == 1)
+                              'artist-credit': [
+                                {'name': 'Soloist', 'joinphrase': ' feat. '},
+                                {
+                                  'artist': {'name': 'Guest'},
+                                },
+                              ],
                             'number': '${"ABCDEFGHIJKL"[side]}$n',
-                            'recording': {'title': 'Song', 'length': 170000},
+                            'recording': {
+                              'id': 'same-recording',
+                              'title': 'Song',
+                              'length': 170000,
+                              'artist-credit': [
+                                {'name': 'Orchestra'},
+                              ],
+                            },
                           },
                     ],
                   },
@@ -105,6 +120,11 @@ void main() {
       expect(album.releaseYear, isNull);
       expect(album.genre, 'soundtrack');
       expect(album.tracks, hasLength(63));
+      expect(album.tracks.map((t) => t.id).toSet(), hasLength(63));
+      expect(album.tracks.first.id, 'track-0-1');
+      expect(album.tracks.first.recordingId, 'same-recording');
+      expect(album.tracks.first.artist, 'Soloist feat. Guest');
+      expect(album.tracks.last.artist, 'Orchestra');
       expect(album.tracks.last.discNumber, 6);
       expect(album.tracks.last.position, 'L3');
       expect(album.tracks.last.durationMs, 170000);

@@ -69,6 +69,7 @@ void main() {
           for (var i = 0; i < 12; i++)
             Track(
               title: 'Piece ${i + 1}',
+              artist: i == 11 ? 'Guest soloist' : 'Orchestra',
               discNumber: i ~/ 2 + 1,
               position: '${"ABCDEFGHIJKL"[i]}1',
               durationMs: 182000,
@@ -78,12 +79,14 @@ void main() {
     );
     await tester.tap(find.text('Box set'));
     await tester.pumpAndSettle();
+    expect(find.text('Orchestra'), findsNothing);
     await tester.ensureVisible(find.text('LP 6'));
     await tester.tap(find.text('LP 6'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Strana L'));
     await tester.tap(find.text('Strana L'));
     await tester.pumpAndSettle();
+    expect(find.text('Guest soloist'), findsOneWidget);
     expect(find.text('Piece 12'), findsOneWidget);
     expect(find.text('Piece 11'), findsNothing);
     expect(find.text('3:02'), findsOneWidget);

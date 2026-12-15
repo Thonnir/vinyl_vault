@@ -97,6 +97,18 @@ class MusicApiService {
     return album;
   }
 
+  String? _artist(List? credits) {
+    if (credits == null) return null;
+    final artist = credits
+        .map(
+          (c) =>
+              "${c['name'] ?? c['artist']?['name'] ?? ''}${c['joinphrase'] ?? ''}",
+        )
+        .join()
+        .trim();
+    return artist.isEmpty ? null : artist;
+  }
+
   Album? _album(Map<String, dynamic> item) {
     final id = item['id'];
     final title = item['title'];
@@ -113,14 +125,7 @@ class MusicApiService {
         media.isEmpty) {
       return null;
     }
-    final credits = item['artist-credit'] as List? ?? [];
-    final artist = credits
-        .map(
-          (c) =>
-              "${c['name'] ?? c['artist']?['name'] ?? ''}${c['joinphrase'] ?? ''}",
-        )
-        .join()
-        .trim();
+    final artist = _artist(item['artist-credit']);
     final year = int.tryParse((item['date'] ?? '').toString().split('-').first);
     final tracks = <Track>[];
     //count physical records only, even when the box includes a bonus cd
@@ -132,6 +137,11 @@ class MusicApiService {
         if (name is! String || name.isEmpty) continue;
         tracks.add(
           Track(
+            id: song['id'],
+            recordingId: recording?['id'],
+            artist:
+                _artist(song['artist-credit']) ??
+                _artist(recording?['artist-credit']),
             title: name,
             discNumber: i + 1,
             position: song['number']?.toString(),
@@ -144,7 +154,7 @@ class MusicApiService {
     return Album(
       id: id,
       title: title,
-      artist: artist.isEmpty ? '—' : artist,
+      artist: artist ?? '—',
       releaseYear: year,
       vinylCount: media.length,
       tracks: tracks,

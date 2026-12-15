@@ -1,4 +1,8 @@
 class Track {
+  //the same recording can appear twice on one release
+  final String? id;
+  final String? recordingId;
+  final String? artist;
   final String title;
   final int? discNumber;
   //keep the original position so we don't lose side labels like k3
@@ -7,6 +11,9 @@ class Track {
 
   const Track({
     required this.title,
+    this.id,
+    this.recordingId,
+    this.artist,
     this.discNumber,
     this.position,
     this.durationMs,
@@ -21,6 +28,9 @@ class Track {
 
   factory Track.fromJson(Map<String, dynamic> json) {
     return Track(
+      id: json['id'] as String?,
+      recordingId: json['recordingId'] as String?,
+      artist: json['artist'] as String?,
       title: json['title'] as String,
       discNumber: json['discNumber'] as int?,
       position: json['position']?.toString(),
@@ -30,6 +40,9 @@ class Track {
 
   Map<String, dynamic> toJson() {
     return {
+      'id': id,
+      'recordingId': recordingId,
+      'artist': artist,
       'title': title,
       'discNumber': discNumber,
       'position': position,
