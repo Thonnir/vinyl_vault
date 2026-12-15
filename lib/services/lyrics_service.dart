@@ -101,22 +101,57 @@ class LyricsService {
 
     if (!all) {
       final exact = await find({...query, 'album_name': album.title});
-      if (exact.isNotEmpty) return exact;
+      if (exact.isNotEmpty && automatic(exact, album, track) != null) {
+        return exact;
+      }
+      if (exact.isNotEmpty) {
+        final more = await find(query);
+        return {
+          for (final m in [...exact, ...more]) m.id: m,
+        }.values.toList();
+      }
     }
     return find(query);
   }
 
   LyricsMatch? automatic(List<LyricsMatch> matches, Album album, Track track) {
-    //don't guess between live and studio recordings
-    final ms = track.durationMs;
-    final exact = matches.where(
-      (m) =>
-          _key(m.artist) == _key(track.artist ?? album.artist) &&
-          _key(m.title) == _key(track.title) &&
-          _key(m.album) == _key(album.title) &&
-          (ms == null ||
-              (m.seconds != null && (ms / 1000 - m.seconds!).abs() <= 2)),
+    //soundtrack compilations often have a different album name
+    final title = _key(track.title);
+    final artist = _key(track.artist ?? album.artist);
+    final release = _key(album.title);
+    final version = RegExp(
+      r'\b(live|acoustic|remix|karaoke|demo|instrumental)\b',
+      caseSensitive: false,
     );
-    return exact.length == 1 ? exact.single : null;
+    final original = version.firstMatch(album.title)?.group(0)?.toLowerCase();
+    final ms = track.durationMs;
+    LyricsMatch? best;
+    var bestScore = -1;
+    for (final m in matches) {
+      if (_key(m.title) != title || _key(m.artist) != artist) continue;
+      if (version.firstMatch(m.album)?.group(0)?.toLowerCase() != original) {
+        continue;
+      }
+      final delta = ms != null && m.seconds != null
+          ? (ms - m.seconds! * 1000).abs()
+          : null;
+      if (delta != null && delta > 2500) continue;
+      final other = _key(m.album);
+      var prefix = 0;
+      while (prefix < release.length &&
+          prefix < other.length &&
+          release[prefix] == other[prefix]) {
+        prefix++;
+      }
+      final score =
+          (release == other ? 10000 : prefix.clamp(0, 50) * 100) +
+          (delta == null ? 0 : 3000 - delta) +
+          (m.instrumental ? 0 : 1);
+      if (score > bestScore) {
+        best = m;
+        bestScore = score;
+      }
+    }
+    return best;
   }
 }

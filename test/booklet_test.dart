@@ -73,7 +73,22 @@ void main() {
       );
       final results = await api.search(album, song);
       expect(api.automatic(results, album, song)?.text, 'One\n\nTwo');
-      expect(api.automatic([...results, ...results], album, song), isNull);
+      expect(api.automatic([...results, ...results], album, song)?.id, 7);
+      final compilation = Album(
+        id: 'p',
+        title: 'Persona 5 Megamix',
+        artist: 'Various',
+      );
+      final versions = [
+        LyricsMatch({...row, 'albumName': 'Persona 3 Soundtrack'}),
+        LyricsMatch({
+          ...row,
+          'albumName': 'Persona 5 Vinyl Soundtrack',
+          'id': 10,
+        }),
+        LyricsMatch({...row, 'albumName': 'Persona 5 Megamix Live', 'id': 11}),
+      ];
+      expect(api.automatic(versions, compilation, song)?.id, 10);
       expect(
         api.automatic(
           [
@@ -215,6 +230,8 @@ void main() {
           ),
         ),
       );
+      expect(find.text('One\n\nTwo'), findsOneWidget);
+      await tap(t, find.byTooltip('Find another version'));
       await tap(t, find.textContaining('#12'));
       expect(find.text('Selected version'), findsOneWidget);
       expect(library.findById('album')!.tracks.first.lyricsId, 12);

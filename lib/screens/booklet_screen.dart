@@ -147,7 +147,12 @@ class _BookletScreenState extends State<BookletScreen>
       if (!mounted || request != token) return;
       if (selected == null) {
         results = await api.search(album, song, all: alternatives);
-        if (!alternatives && song.lyricsId == null) {
+        if (alternatives) {
+          final current = widget.session.versions[index];
+          results = {
+            for (final e in [?current, ...results]) e.id: e,
+          }.values.toList();
+        } else {
           selected = api.automatic(results, album, song);
         }
       }
@@ -404,6 +409,12 @@ class _BookletScreenState extends State<BookletScreen>
                   cover(76),
                   const SizedBox(width: 16),
                   Expanded(child: heading),
+                  if (personal == null && match != null)
+                    IconButton(
+                      onPressed: () => load(alternatives: true),
+                      tooltip: l.another,
+                      icon: const Icon(Icons.library_music_outlined),
+                    ),
                 ],
               ),
               Divider(height: 36, color: gold.withValues(alpha: .5)),
@@ -432,6 +443,7 @@ class _BookletScreenState extends State<BookletScreen>
                 for (final entry in choices)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
+                    selected: widget.session.versions[index]?.id == entry.id,
                     title: Text(entry.title),
                     subtitle: Text(
                       [
@@ -442,7 +454,11 @@ class _BookletScreenState extends State<BookletScreen>
                         '#${entry.id}',
                       ].join(' · '),
                     ),
-                    trailing: const Icon(Icons.chevron_right),
+                    trailing: Icon(
+                      widget.session.versions[index]?.id == entry.id
+                          ? Icons.check
+                          : Icons.chevron_right,
+                    ),
                     onTap: () async {
                       widget.session.versions[index] = entry;
                       widget.session.offsets.remove(index);
