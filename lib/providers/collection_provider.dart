@@ -38,7 +38,15 @@ class CollectionProvider extends ChangeNotifier {
     if (service == null) return;
     for (final album in _albums) {
       final url = album.cover;
-      if (url != null) _covers.putIfAbsent(url, () => service.load(url));
+      if (url == null || _covers.containsKey(url)) continue;
+      final loading = service.load(url);
+      _covers[url] = loading;
+      loading.then((file) {
+        //the hero needs the cached file on its first frame
+        if (file != null && _covers[url] == loading) {
+          _covers[url] = SynchronousFuture<File?>(file);
+        }
+      });
     }
   }
 

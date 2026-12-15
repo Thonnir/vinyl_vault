@@ -2,6 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:vinyl_vault/widgets/album_artwork.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -24,6 +27,52 @@ void main() {
   });
 
   tearDown(() => folder.delete(recursive: true));
+
+  testWidgets(
+    'a cached sleeve appears on the first frame of a new artwork widget',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = StorageService(await SharedPreferences.getInstance());
+      await storage.save([
+        Album(
+          id: '1',
+          artist: 'Band',
+          title: 'Moon',
+          status: AlbumStatus.owned,
+          artworkUrl: url,
+        ),
+      ]);
+      final client = MockClient((_) async => http.Response.bytes(png, 200));
+      final collection = await tester.runAsync(() async {
+        final provider = CollectionProvider(
+          storage,
+          artwork: ArtworkService(folder, client),
+        );
+        await provider.coverFor(url);
+        return provider;
+      });
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: collection!,
+          child: const MaterialApp(home: SizedBox()),
+        ),
+      );
+      final file = await tester.runAsync(() => collection.coverFor(url)!);
+      final context = tester.element(find.byType(SizedBox).last);
+      await tester.runAsync(() => precacheImage(FileImage(file!), context));
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: collection,
+          child: const MaterialApp(
+            home: AlbumArtwork(title: 'Moon', url: url),
+          ),
+        ),
+      );
+      expect(find.byType(RawImage), findsOneWidget);
+      expect(find.byType(CircleAvatar), findsNothing);
+      client.close();
+    },
+  );
 
   test('a wide cover survives the small image check', () async {
     final recorder = ui.PictureRecorder();
